@@ -1,0 +1,182 @@
+// Diagnóstico de Governança — função PÚBLICA (sem login).
+// Só faz duas coisas, e só com um convite válido:
+//   abrir:  confere o convite e devolve os dados pré-preenchidos;
+//   enviar: valida as respostas, calcula o resultado e grava (uma vez por convite).
+// Acessa o banco por conexão direta; o schema "diagnostico" não é exposto na API.
+
+import postgres from "npm:postgres@3.4.5";
+import { calcular, PERGUNTAS, VALORES_VALIDOS, VERSAO } from "./regras.ts";
+
+const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 2, prepare: false });
+const CHAVE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+const ORIGENS = [
+  /^https:\/\/polimatagrc\.com\.br$/,
+  /^https:\/\/www\.polimatagrc\.com\.br$/,
+  /^https:\/\/polimata-site-[a-z0-9-]+-julianapolimatas-projects\.vercel\.app$/,
+];
+
+function cors(origem: string | null) {
+  const ok = origem && ORIGENS.some((r) => r.test(origem));
+  return {
+    "Access-Control-Allow-Origin": ok ? origem! : "https://polimatagrc.com.br",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info",
+    "Vary": "Origin",
+  };
+}
+
+function json(body: unknown, status: number, origem: string | null) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(origem) },
+  });
+}
+
+async function hmac(texto: string) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(CHAVE), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(texto));
+  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function hashToken(token: string) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const TOKEN_OK = /^[A-Za-z0-9_-]{32,64}$/;
+const INVALIDO = { ok: false, erro: "convite_invalido" };
+
+// ---------- validação do perfil
+const ENUMS: Record<string, string[]> = {
+  cargo: ["socio", "diretor", "gestor", "outro"],
+  segmento: ["industria", "comercio", "servicos", "agro", "saude", "tecnologia", "construcao", "outro"],
+  funcionarios: ["ate9", "10a49", "50a99", "100a249", "250a499", "500mais"],
+  cnpjs: ["1", "2a3", "4mais"],
+  familiar: ["sim", "nao"],
+  faturamento: ["ate4_8", "4_8a30", "30a100", "100a300", "300mais", "nao_informar"],
+  socios: ["1", "2", "3a5", "6mais"],
+};
+const MOTIVOS = ["crescimento", "sucessao", "socio_investidor", "financeiro", "exigencia", "organizacao", "outro"];
+
+function texto(v: unknown, min: number, max: number) {
+  if (typeof v !== "string") return null;
+  const t = v.trim().replace(/\s+/g, " ");
+  return t.length >= min && t.length <= max ? t : null;
+}
+
+function validarPerfil(p: any) {
+  if (!p || typeof p !== "object") return null;
+  const out: Record<string, unknown> = {};
+  out.nome = texto(p.nome, 2, 120);
+  out.empresa = texto(p.empresa, 2, 160);
+  out.cidade_uf = texto(p.cidade_uf, 2, 100);
+  out.email = typeof p.email === "string" && /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(p.email.trim()) ? p.email.trim().toLowerCase() : null;
+  for (const k of ["cargo", "segmento", "funcionarios", "cnpjs", "familiar"]) {
+    out[k] = ENUMS[k].includes(p[k]) ? p[k] : null;
+  }
+  if (!Array.isArray(p.motivacao) || p.motivacao.length < 1 || p.motivacao.length > MOTIVOS.length ||
+      !p.motivacao.every((m: unknown) => typeof m === "string" && MOTIVOS.includes(m))) return null;
+  out.motivacao = [...new Set(p.motivacao)];
+  if (Object.values(out).some((v) => v === null)) return null;
+
+  // opcionais
+  if (p.whatsapp) {
+    const d = String(p.whatsapp).replace(/\D/g, "");
+    if (d.length < 10 || d.length > 13) return null;
+    out.whatsapp = d;
+  }
+  for (const k of ["faturamento", "socios"]) {
+    if (p[k]) { if (!ENUMS[k].includes(p[k])) return null; out[k] = p[k]; }
+  }
+  if (p.erp) { const e = texto(p.erp, 1, 80); if (!e) return null; out.erp = e; }
+  if (p.motivacao_outro) { const e = texto(p.motivacao_outro, 1, 200); if (!e) return null; out.motivacao_outro = e; }
+  return out;
+}
+
+function validarRespostas(r: any) {
+  if (!r || typeof r !== "object") return null;
+  const out: Record<string, string> = {};
+  for (const p of PERGUNTAS) {
+    const v = r[p.id];
+    if (typeof v !== "string" || !VALORES_VALIDOS.has(v)) return null;
+    if (v === "na" && !p.na) return null;
+    out[p.id] = v;
+  }
+  if (Object.keys(r).length !== PERGUNTAS.length) return null;
+  return out;
+}
+
+async function convitePorToken(token: string) {
+  const h = await hashToken(token);
+  const [c] = await sql`
+    select id, contato_nome, contato_email, empresa
+      from diagnostico.convites
+     where token_hash = ${h} and usado_em is null and cancelado_em is null and expira_em > now()`;
+  return c ?? null;
+}
+
+Deno.serve(async (req) => {
+  const origem = req.headers.get("origin");
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origem) });
+  if (req.method !== "POST") return json({ ok: false }, 405, origem);
+  if (!origem || !ORIGENS.some((r) => r.test(origem))) return json({ ok: false }, 403, origem);
+
+  const bruto = await req.text();
+  if (bruto.length > 20000) return json({ ok: false }, 413, origem);
+  let corpo: any;
+  try { corpo = JSON.parse(bruto); } catch { return json({ ok: false }, 400, origem); }
+
+  const token = corpo?.token;
+  if (typeof token !== "string" || !TOKEN_OK.test(token)) return json(INVALIDO, 404, origem);
+
+  try {
+    // Anti-abuso por origem (hash, nunca o IP)
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "desconhecido";
+    const origemHash = await hmac("diag:" + ip);
+    const [{ n }] = await sql`
+      select count(*)::int as n from diagnostico.envios_controle
+       where origem_hash = ${origemHash} and criado_em > now() - interval '1 hour'`;
+    if (n >= 30) return json({ ok: false, erro: "muitas_tentativas" }, 429, origem);
+    await sql`insert into diagnostico.envios_controle (origem_hash) values (${origemHash})`;
+
+    if (corpo.acao === "abrir") {
+      const c = await convitePorToken(token);
+      if (!c) return json(INVALIDO, 404, origem);
+      return json({ ok: true, prefill: { nome: c.contato_nome, email: c.contato_email, empresa: c.empresa } }, 200, origem);
+    }
+
+    if (corpo.acao === "enviar") {
+      if (corpo.hp) return json({ ok: true, resultado: null }, 200, origem); // armadilha para robôs
+      if (corpo.consentimento !== true) return json({ ok: false, erro: "consentimento" }, 400, origem);
+      const perfil = validarPerfil(corpo.perfil);
+      const respostas = validarRespostas(corpo.respostas);
+      if (!perfil || !respostas) return json({ ok: false, erro: "dados_invalidos" }, 400, origem);
+
+      const { resultadoCliente, relatorioInterno } = calcular(respostas);
+      const h = await hashToken(token);
+
+      const gravado = await sql.begin(async (tx) => {
+        const [c] = await tx`
+          select id from diagnostico.convites
+           where token_hash = ${h} and usado_em is null and cancelado_em is null and expira_em > now()
+           for update`;
+        if (!c) return false;
+        await tx`update diagnostico.convites set usado_em = now() where id = ${c.id}`;
+        await tx`
+          insert into diagnostico.respostas
+            (convite_id, versao, perfil, respostas, resultado_cliente, relatorio_interno, consentimento_em)
+          values (${c.id}, ${VERSAO}, ${tx.json(perfil)}, ${tx.json(respostas)},
+                  ${tx.json(resultadoCliente)}, ${tx.json(relatorioInterno)}, now())`;
+        return true;
+      });
+      if (!gravado) return json(INVALIDO, 404, origem);
+      return json({ ok: true, resultado: resultadoCliente }, 200, origem);
+    }
+
+    return json({ ok: false }, 400, origem);
+  } catch (e) {
+    console.error("diagnostico-publico:", (e as Error).message); // sem dados pessoais no log
+    return json({ ok: false, erro: "interno" }, 500, origem);
+  }
+});
