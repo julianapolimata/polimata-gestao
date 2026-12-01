@@ -92,7 +92,9 @@ Deno.serve(async (req) => {
                   ${txt(c.empresa, 160)}, ${txt(c.observacao, 500)})
           returning id, expira_em`;
         // O código aparece só agora; o banco guarda apenas o hash.
-        return json({ ok: true, id: novo.id, expira_em: novo.expira_em, link: LINK_BASE + token }, 200, origem);
+        // Na prévia, o link aponta para a própria prévia; no site oficial, para o site.
+        const base = origem.includes("vercel.app") ? origem + "/diagnostico/#c=" : LINK_BASE;
+        return json({ ok: true, id: novo.id, expira_em: novo.expira_em, link: base + token }, 200, origem);
       }
       case "cancelar_convite": {
         if (!UUID.test(c.id ?? "")) return json({ ok: false }, 400, origem);
