@@ -1,177 +1,231 @@
-// Regras do Diagnóstico de Governança — CONFIDENCIAL (metodologia Polímata).
-// Este arquivo roda só no servidor. O navegador recebe apenas as perguntas.
+// Regras do Autodiagnóstico de Governança — CONFIDENCIAL (metodologia Polímata).
+// Roda só no servidor. O navegador recebe apenas o texto das perguntas.
+//
+// Base: questionário Polímata de autodiagnóstico (práticas IBGC para empresas
+// de capital fechado, adaptadas ao porte e ao momento da empresa), acrescido
+// de D4.4 (tecnologia e LGPD) e da dimensão D7 (finanças e caixa).
 
-export const VERSAO = "2026.12-v1";
+export const VERSAO = "2026.12-v2";
 
-// Escala padrão: 0 Não · 1 Parcial/informal · 2 Sim, com falhas · 3 Sim, estruturado
-// "ns" = Não sei (vale 0 e é marcado) · "na" = Não se aplica (sai do cálculo)
+export type Perfil = { propriedade: "A1" | "A2" | "A3"; fase: "B1" | "B2" | "B3"; familia: "C0" | "C1" | "C2" | "C3" };
 
-export type Dimensao = {
-  id: string;
-  nome: string;
-  risco: string; // texto mostrado ao cliente quando a dimensão é prioritária
+export const DIMENSOES: { id: string; nome: string }[] = [
+  { id: "D0", nome: "Fundamentos" },
+  { id: "D1", nome: "Sócios e Propriedade" },
+  { id: "D2", nome: "Instâncias de Decisão" },
+  { id: "D3", nome: "Diretoria e Gestão" },
+  { id: "D4", nome: "Riscos e Controles" },
+  { id: "D5", nome: "Conduta e Conflitos" },
+  { id: "D7", nome: "Finanças e Caixa" },
+  { id: "D6", nome: "Família Empresária" }, // avaliada à parte, fora do índice geral
+];
+
+// Pesos por fase do negócio (eixo B). Os pesos da versão original (D0–D5)
+// foram mantidos na proporção e multiplicados por 0,85; D7 recebe 15%.
+const PESOS_ORIGINAIS: Record<string, Record<string, number>> = {
+  B1: { D0: 35, D1: 30, D2: 5,  D3: 15, D4: 10, D5: 5 },
+  B2: { D0: 20, D1: 22, D2: 18, D3: 20, D4: 12, D5: 8 },
+  B3: { D0: 12, D1: 20, D2: 28, D3: 18, D4: 14, D5: 8 },
 };
-
-export const DIMENSOES: Dimensao[] = [
-  { id: "estrategia", nome: "Estratégia e direção",
-    risco: "Sem objetivos e metas claros, as decisões tendem a ser reativas e o esforço da equipe se dispersa." },
-  { id: "socios", nome: "Sócios e decisão",
-    risco: "Sem regras claras entre os sócios, divergências, saídas ou sucessões podem travar decisões e colocar o patrimônio em disputa." },
-  { id: "patrimonio", nome: "Separação patrimonial",
-    risco: "A mistura entre as finanças pessoais e as da empresa pode gerar passivos fiscais e trabalhistas e levar à responsabilização pessoal dos sócios." },
-  { id: "caixa", nome: "Caixa e capital de giro",
-    risco: "Com pouca visibilidade do caixa, a empresa fica exposta a apertos de liquidez e a decisões tomadas no susto." },
-  { id: "resultado", nome: "Resultado e planejamento",
-    risco: "Sem informação confiável de resultado e margem, a empresa pode faturar mais e, ainda assim, perder dinheiro sem perceber." },
-  { id: "processos", nome: "Processos e controles",
-    risco: "Processos que dependem de pessoas e sem limites de aprovação aumentam o risco de erros, desperdícios e fraudes." },
-  { id: "riscos", nome: "Riscos e conformidade",
-    risco: "Riscos não mapeados (fiscais, trabalhistas e de conduta) costumam aparecer na forma de autuações, ações judiciais e danos à reputação." },
-  { id: "pessoas", nome: "Pessoas e estrutura",
-    risco: "Funções pouco definidas e dependência de pessoas-chave deixam a operação frágil diante de ausências e do crescimento." },
-  { id: "tecnologia", nome: "Tecnologia e dados",
-    risco: "Informações dispersas e acessos sem controle elevam o risco de perda de dados, vazamentos e sanções da LGPD." },
-];
-
-// Ordem de desempate das prioridades (mais sensível primeiro)
-export const ORDEM_PRIORIDADE = ["patrimonio", "caixa", "riscos", "resultado", "socios", "processos", "estrategia", "pessoas", "tecnologia"];
-
-export type Pergunta = {
-  id: string;
-  dim: string;
-  na: boolean;        // aceita "Não se aplica"
-  base: string;       // referência metodológica (uso interno)
-  servico: string;    // serviço Polímata ligado à lacuna (uso interno)
-};
-
-export const PERGUNTAS: Pergunta[] = [
-  { id: "E1", dim: "estrategia", na: false, base: "COSO 2013, princípio 6; IBGC 6ª ed., cap. 2", servico: "Planejamento estratégico" },
-  { id: "E2", dim: "estrategia", na: false, base: "COSO 2013, princípio 6; ISO 31000", servico: "Planejamento estratégico" },
-  { id: "E3", dim: "estrategia", na: false, base: "COSO 2013, princípios 14 e 16", servico: "Painel de indicadores / OKRs" },
-
-  { id: "S1", dim: "socios", na: true,  base: "IBGC 6ª ed., cap. 1 (Sócios)", servico: "Acordo de sócios / governança familiar" },
-  { id: "S2", dim: "socios", na: false, base: "IBGC 6ª ed., princípio da transparência e responsabilização", servico: "Estruturação de rito decisório" },
-  { id: "S3", dim: "socios", na: false, base: "IBGC 6ª ed., cap. 2 (Conselho)", servico: "Conselho consultivo / reunião de sócios" },
-  { id: "S4", dim: "socios", na: false, base: "IBGC, Governança em empresas familiares (sucessão)", servico: "Plano de sucessão" },
-
-  { id: "P1", dim: "patrimonio", na: false, base: "Código Civil art. 50 (Lei 13.874/2019); IBGC, conflito de interesses", servico: "Governança patrimonial" },
-  { id: "P2", dim: "patrimonio", na: false, base: "IBGC 6ª ed., cap. 1; Código Civil art. 50", servico: "Política de remuneração dos sócios" },
-  { id: "P3", dim: "patrimonio", na: true,  base: "IBGC 6ª ed., partes relacionadas", servico: "Política de partes relacionadas" },
-  { id: "P4", dim: "patrimonio", na: false, base: "Código Civil art. 50; COSO 2013, princípio 10", servico: "Governança patrimonial" },
-
-  { id: "C1", dim: "caixa", na: false, base: "COSO 2013, princípio 13; CPC 03", servico: "Fluxo de caixa projetado" },
-  { id: "C2", dim: "caixa", na: false, base: "COSO 2013, princípio 10", servico: "Rotina de conciliação bancária" },
-  { id: "C3", dim: "caixa", na: false, base: "COSO 2013, princípio 10", servico: "Gestão de contas a receber" },
-  { id: "C4", dim: "caixa", na: false, base: "COSO ERM 2017 (apetite a risco)", servico: "Política de caixa e capital de giro" },
-  { id: "C5", dim: "caixa", na: true,  base: "COSO 2013, princípio 13", servico: "Gestão da dívida" },
-
-  { id: "R1", dim: "resultado", na: false, base: "COSO 2013, princípio 13", servico: "Rotina de fechamento mensal" },
-  { id: "R2", dim: "resultado", na: false, base: "IBGC 6ª ed., prestação de contas; COSO princípio 14", servico: "DRE gerencial" },
-  { id: "R3", dim: "resultado", na: false, base: "COSO 2013, princípios 6 e 16", servico: "Gestão orçamentária" },
-  { id: "R4", dim: "resultado", na: false, base: "COSO 2013, princípio 13", servico: "Análise de margem" },
-  { id: "R5", dim: "resultado", na: false, base: "COSO 2013, princípio 13", servico: "Formação de preço" },
-
-  { id: "PR1", dim: "processos", na: false, base: "COSO 2013, princípio 12", servico: "Mapeamento de processos" },
-  { id: "PR2", dim: "processos", na: false, base: "COSO 2013, princípio 10 (autorização)", servico: "Política de alçadas" },
-  { id: "PR3", dim: "processos", na: false, base: "COSO 2013, princípio 10; IIA Três Linhas", servico: "Segregação de funções" },
-  { id: "PR4", dim: "processos", na: true,  base: "COSO 2013, princípio 10; CPC 16", servico: "Controle de estoques e ativos" },
-
-  { id: "RC1", dim: "riscos", na: false, base: "COSO ERM 2017; ISO 31000:2018", servico: "Matriz de riscos e controles" },
-  { id: "RC2", dim: "riscos", na: false, base: "COSO ERM 2017 (conformidade)", servico: "Gestão de conformidade fiscal" },
-  { id: "RC3", dim: "riscos", na: true,  base: "CLT art. 3º; COSO ERM 2017", servico: "Revisão de contratos de prestadores" },
-  { id: "RC4", dim: "riscos", na: false, base: "Lei 12.846/2013; Decreto 11.129/2022 art. 57", servico: "Programa de integridade" },
-
-  { id: "PE1", dim: "pessoas", na: false, base: "COSO 2013, princípios 3 e 5", servico: "Cargos e responsabilidades" },
-  { id: "PE2", dim: "pessoas", na: false, base: "COSO 2013, princípio 4; IBGC (sucessão)", servico: "Plano de continuidade e sucessão" },
-  { id: "PE3", dim: "pessoas", na: false, base: "COSO 2013, princípio 1 (ambiente de controle)", servico: "Pesquisa de clima e cultura" },
-
-  { id: "T1", dim: "tecnologia", na: false, base: "COSO 2013, princípio 13", servico: "Diagnóstico de sistemas de gestão" },
-  { id: "T2", dim: "tecnologia", na: false, base: "COSO 2013, princípio 11", servico: "Controles gerais de TI" },
-  { id: "T3", dim: "tecnologia", na: false, base: "LGPD (Lei 13.709/2018)", servico: "Adequação à LGPD" },
-];
-
-// Perguntas-sentinela: acendem alerta no relatório interno, seja qual for a média.
-type Sentinela = { pergunta: string; dispara: (v: string) => boolean; alerta: string };
-const baixo = (v: string) => v === "0" || v === "1" || v === "ns";
-const nulo = (v: string) => v === "0" || v === "ns";
-
-export const SENTINELAS: Sentinela[] = [
-  { pergunta: "P1", dispara: baixo, alerta: "Finanças pessoais e da empresa misturadas: risco de confusão patrimonial (CC art. 50)." },
-  { pergunta: "P4", dispara: baixo, alerta: "Recebimentos de clientes fora das contas da empresa: receita fora dos registros auditáveis." },
-  { pergunta: "P3", dispara: nulo,  alerta: "Operações com sócios ou familiares sem formalização: risco de distribuição disfarçada de lucros." },
-  { pergunta: "RC2", dispara: baixo, alerta: "Situação fiscal sem acompanhamento: possível passivo tributário desconhecido." },
-  { pergunta: "RC3", dispara: nulo, alerta: "Prestadores PJ sem revisão de contrato: risco de reconhecimento de vínculo (CLT art. 3º)." },
-  { pergunta: "C1", dispara: (v) => v === "0" || v === "ns", alerta: "Nenhuma projeção de caixa: decisões financeiras sem visibilidade." },
-  { pergunta: "R1", dispara: nulo, alerta: "Contabilidade sem fechamento mensal: nenhuma base confiável para decidir." },
-  { pergunta: "PE2", dispara: nulo, alerta: "Operação depende totalmente do dono: risco de continuidade." },
-];
-
-export const VALORES_VALIDOS = new Set(["0", "1", "2", "3", "ns", "na"]);
-
-// Régua Polímata aplicada à autoavaliação (teto em N3)
-export function nivel(pct: number) {
-  if (pct < 25) return { codigo: "N1", nome: "Inicial", descricao: "As práticas de governança ainda não estão estruturadas." };
-  if (pct < 58) return { codigo: "N2", nome: "Informal", descricao: "Há práticas em uso, mas dependem de pessoas e não estão formalizadas." };
-  return { codigo: "N3", nome: "Padronizado", descricao: "As práticas estão definidas e são aplicadas com regularidade, conforme declarado." };
+export function peso(fase: string, dim: string) {
+  if (dim === "D7") return 15;
+  if (dim === "D6") return 15; // só como referência para ordenar prioridades
+  return PESOS_ORIGINAIS[fase][dim] * 0.85;
 }
 
-export function calcular(respostas: Record<string, string>) {
-  const porDim: Record<string, { soma: number; max: number; ns: number }> = {};
-  for (const d of DIMENSOES) porDim[d.id] = { soma: 0, max: 0, ns: 0 };
+export type Pergunta = {
+  id: string; dim: string; titulo: string;
+  exigivel: (p: Perfil) => boolean;
+  porque: string;   // mostrado ao cliente quando a prática é prioritária (consequência, não receita)
+  servico: string;  // uso interno
+  base: string;     // uso interno
+};
 
-  for (const p of PERGUNTAS) {
-    const v = respostas[p.id];
-    if (v === "na") continue;
-    const acc = porDim[p.dim];
-    acc.max += 3;
-    if (v === "ns") { acc.ns++; continue; }
-    acc.soma += Number(v);
+const sempre = () => true;
+const maisDeUmSocio = (p: Perfil) => p.propriedade !== "A1";
+const foraDaFaseInicial = (p: Perfil) => p.fase !== "B1";
+const familiar = (p: Perfil) => p.familia !== "C0";
+const segundaGeracao = (p: Perfil) => p.familia === "C2" || p.familia === "C3";
+
+export const PERGUNTAS: Pergunta[] = [
+  { id: "D0.1", dim: "D0", titulo: "Propósito e valores", exigivel: sempre,
+    porque: "Sem propósito e valores claros, decisões difíceis ficam sem um critério comum.",
+    servico: "Propósito, valores e cultura", base: "IBGC 6ª ed., princípios; COSO 2013, princípio 1" },
+  { id: "D0.2", dim: "D0", titulo: "Planejamento estratégico", exigivel: sempre,
+    porque: "Sem plano, a empresa reage ao mercado em vez de conduzir o próprio crescimento.",
+    servico: "Planejamento estratégico", base: "IBGC 6ª ed., cap. 3; COSO 2013, princípio 6" },
+  { id: "D0.3", dim: "D0", titulo: "Informação para decidir", exigivel: sempre,
+    porque: "Decidir pelo saldo bancário esconde problemas de margem e de caixa até que seja tarde.",
+    servico: "DRE gerencial e painel de indicadores", base: "COSO 2013, princípios 13 e 14" },
+
+  { id: "D1.1", dim: "D1", titulo: "Contrato social", exigivel: sempre,
+    porque: "Um contrato social genérico deixa sem regra quem decide o quê, justamente quando há divergência.",
+    servico: "Revisão societária", base: "IBGC 6ª ed., cap. 1 (Sócios)" },
+  { id: "D1.2", dim: "D1", titulo: "Acordo de sócios", exigivel: maisDeUmSocio,
+    porque: "Sem acordo de sócios, saídas, conflitos e sucessões viram disputas sem regra.",
+    servico: "Acordo de sócios", base: "IBGC 6ª ed., cap. 1 (Sócios)" },
+  { id: "D1.3", dim: "D1", titulo: "Patrimônio dos sócios × patrimônio da empresa", exigivel: sempre,
+    porque: "A mistura de patrimônio expõe os sócios a responsabilização pessoal e distorce o resultado da empresa.",
+    servico: "Governança patrimonial e política de remuneração dos sócios", base: "Código Civil art. 50 (Lei 13.874/2019); IBGC 6ª ed., cap. 1" },
+
+  { id: "D2.1", dim: "D2", titulo: "Onde as decisões estratégicas são tomadas", exigivel: sempre,
+    porque: "Decisões sem fórum nem registro se perdem, se repetem e não são cobradas.",
+    servico: "Rito de reuniões de sócios e diretoria", base: "IBGC 6ª ed., caps. 1 e 2" },
+  { id: "D2.2", dim: "D2", titulo: "Conselho consultivo ou de administração", exigivel: foraDaFaseInicial,
+    porque: "Sem visão externa, os sócios decidem sozinhos temas para os quais a empresa já pede outra régua.",
+    servico: "Estruturação de conselho consultivo", base: "IBGC 6ª ed., cap. 2 (Conselho)" },
+  { id: "D2.3", dim: "D2", titulo: "Avaliação da gestão", exigivel: foraDaFaseInicial,
+    porque: "Sem avaliação, a gestão não sabe o que se espera dela e os sócios não sabem o que cobrar.",
+    servico: "Avaliação da diretoria e do conselho", base: "IBGC 6ª ed., caps. 2 e 3" },
+
+  { id: "D3.1", dim: "D3", titulo: "Papéis e responsabilidades", exigivel: sempre,
+    porque: "Funções pouco claras geram retrabalho, lacunas e dependência de poucas pessoas.",
+    servico: "Cargos e responsabilidades", base: "COSO 2013, princípios 3 e 5" },
+  { id: "D3.2", dim: "D3", titulo: "Alçadas de aprovação", exigivel: sempre,
+    porque: "Sem alçadas, ou tudo para no dono, ou qualquer um compromete a empresa.",
+    servico: "Política de alçadas", base: "COSO 2013, princípio 10 (autorização)" },
+  { id: "D3.3", dim: "D3", titulo: "Metas e desempenho dos gestores", exigivel: sempre,
+    porque: "Sem metas, o desempenho depende do esforço individual, não de direção.",
+    servico: "Metas e avaliação de desempenho", base: "IBGC 6ª ed., cap. 3; COSO 2013, princípio 5" },
+
+  { id: "D4.1", dim: "D4", titulo: "Gestão de riscos", exigivel: sempre,
+    porque: "Riscos não mapeados aparecem como surpresa: autuações, ações judiciais e perdas.",
+    servico: "Matriz de riscos e controles", base: "COSO ERM 2017; ISO 31000:2018" },
+  { id: "D4.2", dim: "D4", titulo: "Controles financeiros", exigivel: sempre,
+    porque: "Quando a mesma pessoa compra, aprova e paga, erros e fraudes passam sem ser vistos.",
+    servico: "Controles internos financeiros", base: "COSO 2013, princípio 10; IIA Três Linhas" },
+  { id: "D4.3", dim: "D4", titulo: "Confiabilidade dos números", exigivel: sempre,
+    porque: "Números pouco confiáveis comprometem crédito, negociação com bancos e qualquer decisão.",
+    servico: "Fechamento e revisão contábil", base: "COSO 2013, princípios 13 e 16" },
+  { id: "D4.4", dim: "D4", titulo: "Tecnologia e dados pessoais", exigivel: sempre,
+    porque: "Dados sem proteção podem ser perdidos ou vazados, com sanções previstas na LGPD.",
+    servico: "Controles de TI e adequação à LGPD", base: "COSO 2013, princípio 11; Lei 13.709/2018 (LGPD)" },
+
+  { id: "D5.1", dim: "D5", titulo: "Código de conduta", exigivel: sempre,
+    porque: "Sem regras de conduta escritas, cada um aplica a sua, e a empresa responde por todas.",
+    servico: "Código de conduta", base: "IBGC 6ª ed., cap. 5; Decreto 11.129/2022, art. 57" },
+  { id: "D5.2", dim: "D5", titulo: "Canal de relato", exigivel: sempre,
+    porque: "Sem canal seguro, problemas graves chegam tarde, ou não chegam.",
+    servico: "Canal de denúncias", base: "IBGC 6ª ed., cap. 5; Decreto 11.129/2022, art. 57" },
+  { id: "D5.3", dim: "D5", titulo: "Conflitos de interesse", exigivel: sempre,
+    porque: "Transações com partes ligadas sem regra corroem a confiança entre sócios e geram risco fiscal.",
+    servico: "Política de partes relacionadas", base: "IBGC 6ª ed., cap. 5 (Conflito de interesses)" },
+
+  { id: "D7.1", dim: "D7", titulo: "Visibilidade do caixa", exigivel: sempre,
+    porque: "Sem visibilidade do caixa, a empresa só descobre o aperto quando ele já chegou.",
+    servico: "Fluxo de caixa projetado", base: "COSO 2013, princípio 13; CPC 03" },
+  { id: "D7.2", dim: "D7", titulo: "Recebimentos e inadimplência", exigivel: sempre,
+    porque: "Recebimentos sem rotina viram dinheiro parado e inadimplência crescente.",
+    servico: "Gestão de crédito e cobrança", base: "COSO 2013, princípio 10" },
+  { id: "D7.3", dim: "D7", titulo: "Margem e formação de preço", exigivel: sempre,
+    porque: "Sem margem conhecida, a empresa pode vender mais e lucrar menos.",
+    servico: "Formação de preço e análise de margem", base: "COSO 2013, princípio 13" },
+  { id: "D7.4", dim: "D7", titulo: "Orçamento e dívidas", exigivel: sempre,
+    porque: "Sem orçamento acompanhado, desvios de gasto e o peso das dívidas passam despercebidos.",
+    servico: "Gestão orçamentária e da dívida", base: "COSO 2013, princípios 6 e 16" },
+
+  { id: "D6.1", dim: "D6", titulo: "Familiares trabalhando na empresa", exigivel: familiar,
+    porque: "Sem regras para familiares, decisões sobre pessoas viram conflitos de família.",
+    servico: "Política de familiares na empresa", base: "IBGC, Governança da família empresária" },
+  { id: "D6.2", dim: "D6", titulo: "Sucessão", exigivel: familiar,
+    porque: "Sucessão sem plano é uma das principais causas de descontinuidade de empresas familiares.",
+    servico: "Plano de sucessão", base: "IBGC, Governança da família empresária" },
+  { id: "D6.3", dim: "D6", titulo: "Fórum e acordos da família", exigivel: segundaGeracao,
+    porque: "Quando família e empresa se misturam, conflitos pessoais chegam às decisões do negócio.",
+    servico: "Protocolo familiar e conselho de família", base: "IBGC, Governança da família empresária" },
+];
+
+export const VALORES_VALIDOS = new Set(["0", "1", "2", "3", "4", "ns"]);
+
+// Perguntas-sentinela: alerta interno, seja qual for a média.
+const SENTINELAS: { pergunta: string; dispara: (v: string) => boolean; alerta: string }[] = [
+  { pergunta: "D1.3", dispara: (v) => v === "0" || v === "1" || v === "ns", alerta: "Patrimônio dos sócios e da empresa misturado: risco de confusão patrimonial (CC art. 50)." },
+  { pergunta: "D4.2", dispara: (v) => v === "0" || v === "ns", alerta: "A mesma pessoa compra, aprova, paga e concilia: risco alto de erro e fraude." },
+  { pergunta: "D4.3", dispara: (v) => v === "0" || v === "ns", alerta: "Contabilidade só para o fisco: nenhuma base confiável para decidir." },
+  { pergunta: "D5.3", dispara: (v) => v === "0" || v === "1" || v === "ns", alerta: "Conflitos de interesse sem regra: risco de distribuição disfarçada de lucros e de conflito entre sócios." },
+  { pergunta: "D3.2", dispara: (v) => v === "0", alerta: "Sem alçadas: qualquer pessoa compra, contrata ou paga." },
+  { pergunta: "D7.1", dispara: (v) => v === "0" || v === "ns", alerta: "Nenhuma projeção de caixa: decisões financeiras no escuro." },
+  { pergunta: "D4.4", dispara: (v) => v === "0" || v === "ns", alerta: "Dados sem cópia de segurança: risco de perda de informação e de incidente LGPD." },
+  { pergunta: "D6.2", dispara: (v) => v === "0" || v === "ns", alerta: "Sucessão nunca tratada em empresa familiar: risco de continuidade." },
+];
+
+// Estágios (nomes IBGC, faixas Polímata). Autodeclaração: "Avançado" só com verificação.
+export function estagio(idx: number) {
+  if (idx < 20) return { nome: "Embrionário", faixa: "0–19", leitura: "As práticas de governança ainda não existem ou dependem só da pessoa do dono." };
+  if (idx < 40) return { nome: "Inicial", faixa: "20–39", leitura: "As primeiras práticas surgiram, mas são informais e pouco consistentes." };
+  if (idx < 60) return { nome: "Básico", faixa: "40–59", leitura: "Os fundamentos estão formalizados; faltam regularidade e acompanhamento." };
+  if (idx < 80) return { nome: "Sólido", faixa: "60–79", leitura: "As práticas são formais, regulares e acompanhadas." };
+  return { nome: "Sólido", faixa: "80–100 (declarado)", leitura: "As respostas indicam governança avançada. Por ser autodeclaração, o estágio Avançado depende de verificação independente das práticas." };
+}
+
+const ORDEM_DIM = ["D1", "D7", "D4", "D0", "D3", "D2", "D5", "D6"]; // desempate
+
+export function perguntasDoPerfil(p: Perfil) {
+  return PERGUNTAS.filter((q) => (q.dim === "D6" ? familiar(p) && q.exigivel(p) : q.exigivel(p)));
+}
+
+export function calcular(perfil: Perfil, respostas: Record<string, string>) {
+  const exigiveis = perguntasDoPerfil(perfil);
+  const val = (id: string) => (respostas[id] === "ns" ? 0 : Number(respostas[id]));
+
+  const indices: Record<string, number | null> = {};
+  for (const d of DIMENSOES) {
+    const qs = exigiveis.filter((q) => q.dim === d.id);
+    indices[d.id] = qs.length ? Math.round((qs.reduce((s, q) => s + val(q.id), 0) / (4 * qs.length)) * 100) : null;
   }
 
-  const dimensoes = DIMENSOES.map((d) => {
-    const a = porDim[d.id];
-    const pct = a.max ? Math.round((a.soma / a.max) * 100) : null;
-    return { id: d.id, nome: d.nome, pct, nivel: pct === null ? null : nivel(pct).codigo };
-  });
+  const dimsIndice = DIMENSOES.filter((d) => d.id !== "D6");
+  const somaPesos = dimsIndice.reduce((s, d) => s + peso(perfil.fase, d.id), 0);
+  const geral = Math.round(dimsIndice.reduce((s, d) => s + (indices[d.id] ?? 0) * peso(perfil.fase, d.id), 0) / somaPesos);
+  const est = estagio(geral);
 
-  const validas = dimensoes.filter((d) => d.pct !== null) as { id: string; nome: string; pct: number; nivel: string }[];
-  const geralPct = validas.length ? Math.round(validas.reduce((s, d) => s + d.pct, 0) / validas.length) : 0;
-  const geral = nivel(geralPct);
-
-  const prioridades = [...validas]
-    .sort((a, b) => a.pct - b.pct || ORDEM_PRIORIDADE.indexOf(a.id) - ORDEM_PRIORIDADE.indexOf(b.id))
+  const prioridades = exigiveis
+    .filter((q) => val(q.id) < 3)
+    .map((q) => ({ q, nota: (4 - val(q.id)) * peso(perfil.fase, q.dim) }))
+    .sort((a, b) => b.nota - a.nota || ORDEM_DIM.indexOf(a.q.dim) - ORDEM_DIM.indexOf(b.q.dim))
     .slice(0, 3)
-    .map((d) => ({ id: d.id, nome: d.nome, risco: DIMENSOES.find((x) => x.id === d.id)!.risco }));
+    .map(({ q }) => ({ id: q.id, titulo: q.titulo, dimensao: DIMENSOES.find((d) => d.id === q.dim)!.nome, porque: q.porque }));
 
-  // ---- Visão do cliente: nível, gráfico por dimensão e 3 prioridades
+  const naoSei = exigiveis.filter((q) => respostas[q.id] === "ns").map((q) => q.id);
+  const opacidade = naoSei.length / exigiveis.length > 0.3;
+
+  // Práticas que ainda não contam para o perfil: aparecem como "próximo estágio"
+  const proximoEstagio = PERGUNTAS
+    .filter((q) => !q.exigivel(perfil) && (q.dim !== "D6" || familiar(perfil)))
+    .map((q) => q.titulo);
+
+  const dimensoesCliente = DIMENSOES.filter((d) => indices[d.id] !== null)
+    .map((d) => ({ nome: d.nome, indice: indices[d.id], separada: d.id === "D6" }));
+
   const resultadoCliente = {
     versao: VERSAO,
-    nivel: geral,
-    dimensoes: dimensoes.map((d) => ({ nome: d.nome, pct: d.pct })),
-    prioridades: prioridades.map((p) => ({ nome: p.nome, risco: p.risco })),
+    indice: geral,
+    estagio: est,
+    dimensoes: dimensoesCliente,
+    prioridades,
+    opacidade,
+    proximo_estagio: proximoEstagio,
   };
 
-  // ---- Visão interna: alertas, lacunas ligadas a serviços, "não sei"
-  const alertas = SENTINELAS.filter((s) => {
-    const v = respostas[s.pergunta];
-    return v !== undefined && v !== "na" && s.dispara(v);
-  }).map((s) => ({ pergunta: s.pergunta, alerta: s.alerta }));
+  const alertas = SENTINELAS.filter((s) => respostas[s.pergunta] !== undefined && s.dispara(respostas[s.pergunta]))
+    .map((s) => ({ pergunta: s.pergunta, alerta: s.alerta }));
+  if (opacidade) alertas.push({ pergunta: "—", alerta: `Opacidade: ${naoSei.length} de ${exigiveis.length} respostas foram "Não sei".` });
 
-  const lacunas = PERGUNTAS.filter((p) => ["0", "1", "ns"].includes(respostas[p.id]))
-    .map((p) => ({ pergunta: p.id, dim: p.dim, resposta: respostas[p.id], servico: p.servico, base: p.base }));
-
-  const servicos = [...new Set(lacunas.map((l) => l.servico))];
-  const naoSei = PERGUNTAS.filter((p) => respostas[p.id] === "ns").map((p) => p.id);
+  const lacunas = exigiveis.filter((q) => val(q.id) < 3)
+    .map((q) => ({ pergunta: q.id, titulo: q.titulo, resposta: respostas[q.id], servico: q.servico, base: q.base }));
 
   const relatorioInterno = {
     versao: VERSAO,
-    geral_pct: geralPct,
-    nivel: geral.codigo,
-    dimensoes,
+    geral_pct: geral,
+    nivel: est.nome,
+    perfil,
+    pesos: Object.fromEntries(dimsIndice.map((d) => [d.id, Math.round(peso(perfil.fase, d.id) * 10) / 10])),
+    dimensoes: DIMENSOES.map((d) => ({ id: d.id, nome: d.nome, pct: indices[d.id] })),
     alertas,
     lacunas,
-    servicos_sugeridos: servicos,
+    servicos_sugeridos: [...new Set(lacunas.map((l) => l.servico))],
     nao_sei: naoSei,
+    prioridades: prioridades.map((p) => p.id),
   };
 
   return { resultadoCliente, relatorioInterno };

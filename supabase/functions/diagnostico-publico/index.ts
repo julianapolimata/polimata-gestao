@@ -5,7 +5,7 @@
 // Acessa o banco por conexão direta; o schema "diagnostico" não é exposto na API.
 
 import postgres from "npm:postgres@3.4.5";
-import { calcular, PERGUNTAS, VALORES_VALIDOS, VERSAO } from "./regras.ts";
+import { calcular, perguntasDoPerfil, VALORES_VALIDOS, VERSAO, type Perfil } from "./regras.ts";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 2, prepare: false });
 const CHAVE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -53,9 +53,10 @@ const ENUMS: Record<string, string[]> = {
   segmento: ["industria", "comercio", "servicos", "agro", "saude", "tecnologia", "construcao", "outro"],
   funcionarios: ["ate9", "10a49", "50a99", "100a249", "250a499", "500mais"],
   cnpjs: ["1", "2a3", "4mais"],
-  familiar: ["sim", "nao"],
+  propriedade: ["A1", "A2", "A3"],
+  fase: ["B1", "B2", "B3"],
+  familia: ["C0", "C1", "C2", "C3"],
   faturamento: ["ate4_8", "4_8a30", "30a100", "100a300", "300mais", "nao_informar"],
-  socios: ["1", "2", "3a5", "6mais"],
 };
 const MOTIVOS = ["crescimento", "sucessao", "socio_investidor", "financeiro", "exigencia", "organizacao", "outro"];
 
@@ -72,7 +73,7 @@ function validarPerfil(p: any) {
   out.empresa = texto(p.empresa, 2, 160);
   out.cidade_uf = texto(p.cidade_uf, 2, 100);
   out.email = typeof p.email === "string" && /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(p.email.trim()) ? p.email.trim().toLowerCase() : null;
-  for (const k of ["cargo", "segmento", "funcionarios", "cnpjs", "familiar"]) {
+  for (const k of ["cargo", "segmento", "funcionarios", "cnpjs", "propriedade", "fase", "familia"]) {
     out[k] = ENUMS[k].includes(p[k]) ? p[k] : null;
   }
   if (!Array.isArray(p.motivacao) || p.motivacao.length < 1 || p.motivacao.length > MOTIVOS.length ||
@@ -86,7 +87,7 @@ function validarPerfil(p: any) {
     if (d.length < 10 || d.length > 13) return null;
     out.whatsapp = d;
   }
-  for (const k of ["faturamento", "socios"]) {
+  for (const k of ["faturamento"]) {
     if (p[k]) { if (!ENUMS[k].includes(p[k])) return null; out[k] = p[k]; }
   }
   if (p.erp) { const e = texto(p.erp, 1, 80); if (!e) return null; out.erp = e; }
@@ -94,16 +95,17 @@ function validarPerfil(p: any) {
   return out;
 }
 
-function validarRespostas(r: any) {
+function validarRespostas(r: any, perfil: Perfil) {
   if (!r || typeof r !== "object") return null;
+  const esperadas = perguntasDoPerfil(perfil);
   const out: Record<string, string> = {};
-  for (const p of PERGUNTAS) {
-    const v = r[p.id];
+  for (const q of esperadas) {
+    const v = r[q.id];
     if (typeof v !== "string" || !VALORES_VALIDOS.has(v)) return null;
-    if (v === "na" && !p.na) return null;
-    out[p.id] = v;
+    out[q.id] = v;
   }
-  if (Object.keys(r).length !== PERGUNTAS.length) return null;
+  // Só as perguntas que contam para o perfil; nada a mais
+  if (Object.keys(r).length !== esperadas.length) return null;
   return out;
 }
 
@@ -150,10 +152,10 @@ Deno.serve(async (req) => {
       if (corpo.hp) return json({ ok: true, resultado: null }, 200, origem); // armadilha para robôs
       if (corpo.consentimento !== true) return json({ ok: false, erro: "consentimento" }, 400, origem);
       const perfil = validarPerfil(corpo.perfil);
-      const respostas = validarRespostas(corpo.respostas);
+      const respostas = perfil ? validarRespostas(corpo.respostas, perfil as unknown as Perfil) : null;
       if (!perfil || !respostas) return json({ ok: false, erro: "dados_invalidos" }, 400, origem);
 
-      const { resultadoCliente, relatorioInterno } = calcular(respostas);
+      const { resultadoCliente, relatorioInterno } = calcular(perfil as unknown as Perfil, respostas);
       const h = await hashToken(token);
 
       const gravado = await sql.begin(async (tx) => {
