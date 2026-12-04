@@ -11,7 +11,7 @@ export type Perfil = { propriedade: "A1" | "A2" | "A3"; fase: "B1" | "B2" | "B3"
 
 export const DIMENSOES: { id: string; nome: string; descricao: string }[] = [
   { id: "D0", nome: "Direcionamento Estratégico", descricao: "Propósito, plano estratégico e os indicadores usados para acompanhar o rumo da empresa." },
-  { id: "D1", nome: "Sócios e Propriedade", descricao: "Regras entre os sócios e separação entre o patrimônio deles e o da empresa." },
+  { id: "D1", nome: "Sócios e Propriedade", descricao: "Regras da sociedade e separação entre o patrimônio dos sócios e o da empresa." },
   { id: "D2", nome: "Instâncias de Decisão", descricao: "Onde e como as decisões estratégicas são tomadas, registradas e acompanhadas." },
   { id: "D3", nome: "Diretoria e Gestão", descricao: "Papéis, limites de aprovação e metas de quem conduz a empresa." },
   { id: "D8", nome: "Processos e Controles Internos", descricao: "Como as atividades são feitas e conferidas para evitar erros, perdas e desvios." },
@@ -97,7 +97,7 @@ export const PERGUNTAS: Pergunta[] = [
     porque: "Sem visão externa, os sócios decidem sozinhos questões que já exigem um olhar de fora.",
     servico: "Estruturação de conselho consultivo", base: "IBGC 6ª ed., cap. 2 (Conselho)" },
   { id: "D2.3", dim: "D2", titulo: "Avaliação da gestão", exigivel: foraDaFaseInicial,
-    porque: "Sem avaliação, a gestão desconhece o que se espera dela, e os sócios não têm parâmetros para avaliá-la.",
+    porque: "Sem critérios definidos, a gestão desconhece o que se espera dela, e os sócios não têm parâmetros para avaliá-la.",
     servico: "Avaliação da diretoria e do conselho", base: "IBGC 6ª ed., caps. 2 e 3" },
 
   { id: "D3.1", dim: "D3", titulo: "Papéis e responsabilidades", exigivel: sempre,

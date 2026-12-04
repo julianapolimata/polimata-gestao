@@ -118,12 +118,12 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     <table role="presentation" style="width:100%;border-collapse:collapse">${barras}</table>
     ${temFamilia ? `<p style="font-size:12px;color:#5A5A5A">* Família Empresária é analisada separadamente e não compõe o índice de aderência geral.</p>` : ""}
     <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">O que priorizar</h2>
-    <ol style="padding-left:20px;margin:0">${prioridades || "<li>Nenhuma prática abaixo do esperado para o momento da empresa, conforme declarado.</li>"}</ol>
+    <ol style="padding-left:20px;margin:0">${prioridades || "<li>De acordo com as respostas, todas as práticas esperadas para o momento da empresa estão atendidas.</li>"}</ol>
     ${(res.ajuda || []).length ? `<h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">Como a Polímata pode ajudar</h2>` + res.ajuda.map((a: any) => `
     <div style="background:#fff;border:1px solid #E3DDD4;border-left:4px solid #C8895C;border-radius:8px;padding:14px;margin:0 0 10px">
       <strong style="color:#0A2540">${esc(a.nome)}</strong>
       <div style="font-size:14px;margin:4px 0 6px">${esc(a.descricao)}</div>
-      <div style="font-size:12px;color:#5A5A5A">Ligado a: ${esc(a.praticas.join(" · "))}</div>
+      <div style="font-size:12px;color:#5A5A5A">Práticas relacionadas: ${esc(a.praticas.join(" · "))}</div>
     </div>`).join("") : ""}
     <div style="background:#fff;border:1px solid #E3DDD4;border-radius:12px;padding:18px;margin:24px 0">
       <strong style="color:#0A2540">Próximo passo: a conversa de devolutiva</strong>
@@ -131,7 +131,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
       <a href="${WHATSAPP}" style="background:#C8895C;color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold">Agendar a devolutiva</a>
       <p style="font-size:13px;color:#5A5A5A;margin:14px 0 0">Se preferir, responda a este e-mail.</p>
     </div>
-    <p style="font-size:12px;color:#5A5A5A">Este diagnóstico é um ponto de partida, não um laudo: o resultado se baseia apenas nas respostas informadas e serve para orientar a conversa sobre governança, não para atestar a situação da empresa.</p>
+    <p style="font-size:12px;color:#5A5A5A">Este diagnóstico é um ponto de partida, e não um laudo: baseia-se apenas nas respostas informadas e serve para orientar a conversa sobre governança, sem atestar a situação da empresa.</p>
   `);
 
   const texto = [
@@ -146,7 +146,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     "", "Como a Polímata pode ajudar:",
     ...(res.ajuda || []).map((a: any) => `- ${a.nome}: ${a.descricao}`),
     "", `Agende a devolutiva: ${WHATSAPP} ou responda a este e-mail.`,
-    "", "Este diagnóstico é um ponto de partida, não um laudo: o resultado se baseia apenas nas respostas informadas.",
+    "", "Este diagnóstico é um ponto de partida, e não um laudo: baseia-se apenas nas respostas informadas.",
   ].join("\n");
 
   return enviar([String(perfil.email)], `Resultado do diagnóstico de governança · ${String(perfil.empresa)}`, html, texto,
