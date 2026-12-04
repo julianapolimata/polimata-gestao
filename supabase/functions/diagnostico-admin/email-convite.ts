@@ -37,7 +37,7 @@ export async function emailConvite(d: { email: string; nome: string | null; empr
   const html = moldura(`
     <h1 style="font-family:${TITULO};font-weight:500;font-size:24px;color:#0A2540;margin:0 0 16px">Diagnóstico de Governança</h1>
     <p>${esc(ola)}</p>
-    <p>Convidamos você a responder ao <strong>Diagnóstico de Governança</strong> da Polímata: um retrato calibrado ao porte, ao momento do negócio e à composição societária da sua empresa.</p>
+    <p>Convidamos você a responder ao <strong>Diagnóstico de Governança</strong> da Polímata: um retrato calibrado ao porte, ao modelo de gestão e à composição societária da sua empresa.</p>
     <p>O preenchimento leva cerca de 10 minutos. O resultado aparece na hora e você também o recebe por e-mail.</p>
     <p style="margin:24px 0"><a href="${esc(d.link)}" style="background:#C8895C;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold">Responder o diagnóstico</a></p>
     <p style="font-size:13px;color:#5A5A5A">O link é pessoal, vale até ${esc(validade)} e só aceita respostas de <span style="white-space:nowrap">${esc(d.email)}</span>.</p>
@@ -48,7 +48,7 @@ export async function emailConvite(d: { email: string; nome: string | null; empr
 
   const texto = [
     ola, "",
-    `Convidamos você a responder ao Diagnóstico de Governança da Polímata: um retrato calibrado ao porte, ao momento do negócio e à composição societária da sua empresa.`,
+    `Convidamos você a responder ao Diagnóstico de Governança da Polímata: um retrato calibrado ao porte, ao modelo de gestão e à composição societária da sua empresa.`,
     "O preenchimento leva cerca de 10 minutos. O resultado aparece na hora e você também o recebe por e-mail.", "",
     `Responder o diagnóstico: ${d.link}`, "",
     `O link é pessoal, vale até ${validade} e só aceita respostas de ${d.email}.`,
