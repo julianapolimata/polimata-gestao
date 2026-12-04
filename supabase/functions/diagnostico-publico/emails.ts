@@ -1,0 +1,97 @@
+// E-mails do diagnóstico, enviados pelo Resend (chave no segredo RESEND_API_KEY).
+// Falha no envio nunca impede a gravação do diagnóstico.
+
+const REMETENTE = "Polímata GRC <diagnostico@polimatagrc.com.br>";
+const RESPONDER_PARA = "contato@polimatagrc.com.br";
+const WHATSAPP = "https://wa.me/5519997793378";
+const AREA_RESTRITA = "https://polimatagrc.com.br/diagnostico/admin/";
+
+const esc = (t: unknown) =>
+  String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+async function enviar(para: string[], assunto: string, html: string, texto: string) {
+  const chave = Deno.env.get("RESEND_API_KEY");
+  if (!chave) { console.error("diagnostico-email: RESEND_API_KEY ausente"); return false; }
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: REMETENTE, to: para, reply_to: RESPONDER_PARA, subject: assunto, html, text: texto }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) console.error("diagnostico-email: Resend respondeu", r.status);
+    return r.ok;
+  } catch (e) {
+    console.error("diagnostico-email:", (e as Error).message);
+    return false;
+  }
+}
+
+// Resultado para quem respondeu
+export async function emailResultado(perfil: Record<string, any>, res: any) {
+  const nome = String(perfil.nome ?? "").trim().split(/\s+/)[0];
+  const barras = res.dimensoes.map((d: any) => `
+    <tr>
+      <td style="padding:6px 8px 6px 0;font-size:14px;color:#0A2540;white-space:nowrap">${esc(d.nome)}${d.separada ? " *" : ""}</td>
+      <td style="padding:6px 0;width:100%">
+        <div style="background:#EFE7DC;border-radius:6px;height:10px;width:100%">
+          <div style="background:#15365A;border-radius:6px;height:10px;width:${Number(d.indice) || 0}%"></div>
+        </div>
+      </td>
+      <td style="padding:6px 0 6px 8px;font-size:13px;color:#5A5A5A;text-align:right">${Number(d.indice) || 0}</td>
+    </tr>`).join("");
+  const prioridades = res.prioridades.map((p: any) =>
+    `<li style="margin-bottom:10px"><strong>${esc(p.titulo)}</strong> <span style="color:#5A5A5A">· ${esc(p.dimensao)}</span><br><span style="color:#15365A">${esc(p.porque)}</span></li>`).join("");
+  const temFamilia = res.dimensoes.some((d: any) => d.separada);
+
+  const html = `<!doctype html><html><body style="margin:0;background:#F7F3EE;font-family:Arial,Helvetica,sans-serif;color:#1A1A1A">
+  <div style="max-width:600px;margin:0 auto;padding:24px 16px">
+    <p style="font-size:12px;letter-spacing:2px;color:#A66F44;font-weight:bold;margin:0 0 6px">POLÍMATA CONSULTORIA EM GRC</p>
+    <h1 style="font-size:22px;color:#0A2540;margin:0 0 16px">Resultado do autodiagnóstico de governança</h1>
+    <p>Olá, ${esc(nome)}! Agradecemos por responder o diagnóstico da <strong>${esc(perfil.empresa)}</strong>. Este é o resultado:</p>
+    <div style="background:#0A2540;color:#fff;border-radius:12px;padding:18px;margin:16px 0">
+      <div style="font-size:13px;color:#C8895C;font-weight:bold">ÍNDICE ${Number(res.indice)} · ESTÁGIO</div>
+      <div style="font-size:22px;font-weight:bold;margin:4px 0">${esc(res.estagio.nome)}</div>
+      <div style="color:#D9E2EC;font-size:14px">${esc(res.estagio.leitura)}</div>
+    </div>
+    <p style="font-size:12px;color:#5A5A5A">Estágios: Embrionário (0–19) · Inicial (20–39) · Básico (40–59) · Sólido (60–79) · Avançado (com verificação). Nomes dos estágios: IBGC; faixas de pontuação: Polímata.</p>
+    ${res.opacidade ? `<p style="background:#FBF4EE;border-left:4px solid #C8895C;padding:10px 12px">Muitas respostas foram "Não sei". A falta de visibilidade sobre as próprias práticas já é, em si, um achado de governança.</p>` : ""}
+    <h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
+    <table role="presentation" style="width:100%;border-collapse:collapse">${barras}</table>
+    ${temFamilia ? `<p style="font-size:12px;color:#5A5A5A">* Família Empresária é avaliada à parte e não entra no índice geral.</p>` : ""}
+    <h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">Práticas prioritárias</h2>
+    <ol style="padding-left:20px;margin:0">${prioridades || "<li>Nenhuma prática abaixo do esperado para o momento da empresa, conforme declarado.</li>"}</ol>
+    <div style="background:#fff;border:1px solid #E3DDD4;border-radius:12px;padding:18px;margin:24px 0">
+      <strong style="color:#0A2540">Próximo passo: a conversa de devolutiva</strong>
+      <p style="margin:6px 0 14px">Em 30 minutos, apresentamos a leitura completa do diagnóstico e o que priorizar. Sem compromisso.</p>
+      <a href="${WHATSAPP}" style="background:#C8895C;color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold">Agendar a devolutiva</a>
+      <p style="font-size:13px;color:#5A5A5A;margin:14px 0 0">Ou responda este e-mail.</p>
+    </div>
+    <p style="font-size:12px;color:#5A5A5A">Este diagnóstico é um ponto de partida, não um laudo: o resultado se baseia apenas nas respostas informadas e serve para orientar a conversa sobre governança, não para atestar a situação da empresa.</p>
+    <p style="font-size:12px;color:#5A5A5A">Polímata Consultoria em GRC · <a href="https://polimatagrc.com.br/diagnostico/privacidade.html" style="color:#A66F44">Aviso de privacidade</a></p>
+  </div></body></html>`;
+
+  const texto = [
+    `Olá, ${nome}! Resultado do autodiagnóstico de governança da ${perfil.empresa}:`,
+    `Índice ${res.indice} · Estágio ${res.estagio.nome}. ${res.estagio.leitura}`,
+    "", "Retrato por dimensão:",
+    ...res.dimensoes.map((d: any) => `- ${d.nome}: ${d.indice}`),
+    "", "Práticas prioritárias:",
+    ...res.prioridades.map((p: any, i: number) => `${i + 1}. ${p.titulo} (${p.dimensao}): ${p.porque}`),
+    "", `Agende a devolutiva: ${WHATSAPP} ou responda este e-mail.`,
+    "", "Este diagnóstico é um ponto de partida, não um laudo: o resultado se baseia apenas nas respostas informadas.",
+  ].join("\n");
+
+  return enviar([String(perfil.email)], `Resultado do diagnóstico de governança · ${String(perfil.empresa)}`, html, texto);
+}
+
+// Aviso interno para a Polímata (sem respostas detalhadas: elas ficam na área restrita)
+export async function emailAvisoInterno(destinos: string[], perfil: Record<string, any>, rel: any) {
+  if (!destinos.length) return false;
+  const html = `<p>Novo diagnóstico recebido.</p>
+    <p><strong>${esc(perfil.empresa)}</strong> · ${esc(perfil.cidade_uf)}<br>
+    Estágio: <strong>${esc(rel.nivel)}</strong> (índice ${Number(rel.geral_pct)}) · Alertas: ${Number(rel.alertas?.length ?? 0)}</p>
+    <p><a href="${AREA_RESTRITA}">Abrir a área restrita</a></p>`;
+  const texto = `Novo diagnóstico recebido: ${perfil.empresa} (${perfil.cidade_uf}). Estágio ${rel.nivel}, índice ${rel.geral_pct}, ${rel.alertas?.length ?? 0} alerta(s). Área restrita: ${AREA_RESTRITA}`;
+  return enviar(destinos, `Novo diagnóstico: ${String(perfil.empresa)}`, html, texto);
+}

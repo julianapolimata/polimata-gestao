@@ -6,6 +6,7 @@
 
 import postgres from "npm:postgres@3.4.5";
 import { calcular, perguntasDoPerfil, VALORES_VALIDOS, VERSAO, type Perfil } from "./regras.ts";
+import { emailAvisoInterno, emailResultado } from "./emails.ts";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 2, prepare: false });
 const CHAVE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -229,6 +230,13 @@ Deno.serve(async (req) => {
       });
       if (gravado === "email") return json({ ok: false, erro: "email_diferente" }, 403, origem);
       if (!gravado) return json(INVALIDO, 404, origem);
+
+      // E-mails: resultado para quem respondeu e aviso para a Polímata (falha não desfaz a gravação)
+      const admins = (await sql`select email from diagnostico.administradores`).map((a) => a.email as string);
+      await Promise.allSettled([
+        emailResultado(perfil, resultadoCliente),
+        emailAvisoInterno(admins, perfil, relatorioInterno),
+      ]);
       return json({ ok: true, resultado: resultadoCliente }, 200, origem);
     }
 
