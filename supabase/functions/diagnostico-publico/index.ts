@@ -44,6 +44,43 @@ async function hashToken(token: string) {
   return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// ---------- CNPJ
+function cnpjValido(v: unknown): string | null {
+  const d = String(v ?? "").replace(/\D/g, "");
+  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return null;
+  const dv = (base: string) => {
+    let soma = 0, peso = base.length - 7;
+    for (const ch of base) { soma += Number(ch) * peso--; if (peso < 2) peso = 9; }
+    const r = soma % 11; return r < 2 ? 0 : 11 - r;
+  };
+  const d1 = dv(d.slice(0, 12)), d2 = dv(d.slice(0, 12) + d1);
+  return d.endsWith(`${d1}${d2}`) ? d : null;
+}
+
+// Dados públicos do CNPJ (Receita Federal, via BrasilAPI). Não guardamos nomes de sócios.
+async function consultarReceita(cnpj: string) {
+  try {
+    const r = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`, { signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const t = (v: unknown, max = 200) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+    return {
+      razao_social: t(j.razao_social),
+      nome_fantasia: t(j.nome_fantasia),
+      municipio: t(j.municipio, 100),
+      uf: t(j.uf, 2),
+      cnae: j.cnae_fiscal ? String(j.cnae_fiscal).slice(0, 10) : null,
+      cnae_descricao: t(j.cnae_fiscal_descricao),
+      abertura: t(j.data_inicio_atividade, 10),
+      porte: t(j.porte, 60),
+      situacao: t(j.descricao_situacao_cadastral, 40),
+      qtd_socios: Array.isArray(j.qsa) ? j.qsa.length : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 const TOKEN_OK = /^[A-Za-z0-9_-]{32,64}$/;
 const INVALIDO = { ok: false, erro: "convite_invalido" };
 
@@ -72,6 +109,7 @@ function validarPerfil(p: any) {
   out.nome = texto(p.nome, 2, 120);
   out.empresa = texto(p.empresa, 2, 160);
   out.cidade_uf = texto(p.cidade_uf, 2, 100);
+  out.cnpj = cnpjValido(p.cnpj);
   out.email = typeof p.email === "string" && /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(p.email.trim()) ? p.email.trim().toLowerCase() : null;
   for (const k of ["cargo", "segmento", "funcionarios", "cnpjs", "propriedade", "fase", "familia"]) {
     out[k] = ENUMS[k].includes(p[k]) ? p[k] : null;
@@ -148,12 +186,28 @@ Deno.serve(async (req) => {
       return json({ ok: true, prefill: { nome: c.contato_nome, email: c.contato_email, empresa: c.empresa }, email_fixo: !!c.contato_email }, 200, origem);
     }
 
+    if (corpo.acao === "cnpj") {
+      const c = await convitePorToken(token);
+      if (!c) return json(INVALIDO, 404, origem);
+      const cnpj = cnpjValido(corpo.cnpj);
+      if (!cnpj) return json({ ok: false, erro: "cnpj_invalido" }, 400, origem);
+      const receita = await consultarReceita(cnpj);
+      if (!receita) return json({ ok: false, erro: "cnpj_indisponivel" }, 200, origem);
+      return json({ ok: true, receita: {
+        razao_social: receita.razao_social, nome_fantasia: receita.nome_fantasia,
+        municipio: receita.municipio, uf: receita.uf, situacao: receita.situacao,
+      } }, 200, origem);
+    }
+
     if (corpo.acao === "enviar") {
       if (corpo.hp) return json({ ok: true, resultado: null }, 200, origem); // armadilha para robôs
       if (corpo.consentimento !== true) return json({ ok: false, erro: "consentimento" }, 400, origem);
       const perfil = validarPerfil(corpo.perfil);
       const respostas = perfil ? validarRespostas(corpo.respostas, perfil as unknown as Perfil) : null;
       if (!perfil || !respostas) return json({ ok: false, erro: "dados_invalidos" }, 400, origem);
+
+      const receita = await consultarReceita(perfil.cnpj as string);
+      if (receita) perfil.receita = receita;
 
       const { resultadoCliente, relatorioInterno } = calcular(perfil as unknown as Perfil, respostas);
       const h = await hashToken(token);
