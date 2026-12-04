@@ -82,13 +82,16 @@ Deno.serve(async (req) => {
         return r ? json({ ok: true, resposta: r }, 200, origem) : json({ ok: false }, 404, origem);
       }
       case "criar_convite": {
+        // O e-mail é obrigatório: o convite só aceita respostas desse e-mail
+        const emailConvite = txt(c.contato_email, 200)?.toLowerCase() ?? "";
+        if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(emailConvite)) return json({ ok: false, erro: "email_obrigatorio" }, 400, origem);
         const dias = Number.isInteger(c.validade_dias) && c.validade_dias >= 1 && c.validade_dias <= 90 ? c.validade_dias : 30;
         const token = novoToken();
         const [novo] = await sql`
           insert into diagnostico.convites
             (token_hash, criado_por, expira_em, contato_nome, contato_email, empresa, observacao)
           values (${await hashToken(token)}, ${email}, now() + make_interval(days => ${dias}),
-                  ${txt(c.contato_nome, 120)}, ${txt(c.contato_email, 200)?.toLowerCase() ?? null},
+                  ${txt(c.contato_nome, 120)}, ${emailConvite},
                   ${txt(c.empresa, 160)}, ${txt(c.observacao, 500)})
           returning id, expira_em`;
         // O código aparece só agora; o banco guarda apenas o hash.

@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
     if (corpo.acao === "abrir") {
       const c = await convitePorToken(token);
       if (!c) return json(INVALIDO, 404, origem);
-      return json({ ok: true, prefill: { nome: c.contato_nome, email: c.contato_email, empresa: c.empresa } }, 200, origem);
+      return json({ ok: true, prefill: { nome: c.contato_nome, email: c.contato_email, empresa: c.empresa }, email_fixo: !!c.contato_email }, 200, origem);
     }
 
     if (corpo.acao === "enviar") {
@@ -160,10 +160,12 @@ Deno.serve(async (req) => {
 
       const gravado = await sql.begin(async (tx) => {
         const [c] = await tx`
-          select id from diagnostico.convites
+          select id, contato_email from diagnostico.convites
            where token_hash = ${h} and usado_em is null and cancelado_em is null and expira_em > now()
            for update`;
         if (!c) return false;
+        // O convite é exclusivo do e-mail para o qual foi enviado
+        if (c.contato_email && String(c.contato_email).toLowerCase() !== perfil.email) return "email";
         await tx`update diagnostico.convites set usado_em = now() where id = ${c.id}`;
         await tx`
           insert into diagnostico.respostas
@@ -172,6 +174,7 @@ Deno.serve(async (req) => {
                   ${tx.json(resultadoCliente)}, ${tx.json(relatorioInterno)}, now())`;
         return true;
       });
+      if (gravado === "email") return json({ ok: false, erro: "email_diferente" }, 403, origem);
       if (!gravado) return json(INVALIDO, 404, origem);
       return json({ ok: true, resultado: resultadoCliente }, 200, origem);
     }
