@@ -165,11 +165,11 @@ const SENTINELAS: { pergunta: string; dispara: (v: string) => boolean; alerta: s
 
 // Estágios (nomes IBGC, faixas Polímata). Autodeclaração: "Avançado" só com verificação.
 export function estagio(idx: number) {
-  if (idx < 20) return { nome: "Embrionário", faixa: "0–19", leitura: "As práticas de governança ainda não existem ou dependem só dos sócios." };
-  if (idx < 40) return { nome: "Inicial", faixa: "20–39", leitura: "As primeiras práticas surgiram, mas são informais e pouco consistentes." };
-  if (idx < 60) return { nome: "Básico", faixa: "40–59", leitura: "Os fundamentos estão formalizados; faltam regularidade e acompanhamento." };
-  if (idx < 80) return { nome: "Sólido", faixa: "60–79", leitura: "As práticas são formais, regulares e acompanhadas." };
-  return { nome: "Sólido", faixa: "80–100 (declarado)", leitura: "As respostas indicam governança avançada. Por ser autodeclaração, o estágio Avançado depende de verificação independente das práticas." };
+  if (idx < 20) return { nome: "Embrionário", faixa: "0–19%", leitura: "As práticas de governança ainda não existem ou dependem só dos sócios." };
+  if (idx < 40) return { nome: "Inicial", faixa: "20–39%", leitura: "As primeiras práticas surgiram, mas são informais e pouco consistentes." };
+  if (idx < 60) return { nome: "Básico", faixa: "40–59%", leitura: "Os fundamentos estão formalizados; faltam regularidade e acompanhamento." };
+  if (idx < 80) return { nome: "Sólido", faixa: "60–79%", leitura: "As práticas são formais, regulares e acompanhadas." };
+  return { nome: "Sólido", faixa: "80–100% (declarado)", leitura: "As respostas indicam governança avançada. Por ser autodeclaração, o estágio Avançado depende de verificação independente das práticas." };
 }
 
 const ORDEM_DIM = ["D1", "D7", "D8", "D4", "D0", "D3", "D2", "D5", "D6"]; // desempate

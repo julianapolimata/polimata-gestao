@@ -50,15 +50,15 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     <h1 style="font-size:22px;color:#0A2540;margin:0 0 16px">Resultado do autodiagnóstico de governança</h1>
     <p>Olá, ${esc(nome)}! Agradecemos por responder o diagnóstico da <strong>${esc(perfil.empresa)}</strong>. Este é o resultado:</p>
     <div style="background:#0A2540;color:#fff;border-radius:12px;padding:18px;margin:16px 0">
-      <div style="font-size:13px;color:#C8895C;font-weight:bold">ÍNDICE DE GOVERNANÇA: ${Number(res.indice)} DE 100 · ESTÁGIO</div>
+      <div style="font-size:13px;color:#C8895C;font-weight:bold">ADERÊNCIA ÀS PRÁTICAS ESPERADAS: ${Number(res.indice)}% · ESTÁGIO</div>
       <div style="font-size:22px;font-weight:bold;margin:4px 0">${esc(res.estagio.nome)}</div>
       <div style="color:#D9E2EC;font-size:14px">${esc(res.estagio.leitura)}</div>
     </div>
-    <p style="font-size:12px;color:#5A5A5A">Estágios: Embrionário (0–19) · Inicial (20–39) · Básico (40–59) · Sólido (60–79) · Avançado (com verificação). Nomes dos estágios: IBGC; faixas de pontuação: Polímata.</p>
+    <p style="font-size:12px;color:#5A5A5A">Estágios: Embrionário (0–19%) · Inicial (20–39%) · Básico (40–59%) · Sólido (60–79%) · Avançado (com verificação). Nomes dos estágios: IBGC; faixas de aderência: Polímata.</p>
     ${res.opacidade ? `<p style="background:#FBF4EE;border-left:4px solid #C8895C;padding:10px 12px">Muitas respostas foram "Não sei". A falta de visibilidade sobre as próprias práticas já é, em si, um achado de governança.</p>` : ""}
     <h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
     <table role="presentation" style="width:100%;border-collapse:collapse">${barras}</table>
-    ${temFamilia ? `<p style="font-size:12px;color:#5A5A5A">* Família Empresária é avaliada à parte e não entra no índice geral.</p>` : ""}
+    ${temFamilia ? `<p style="font-size:12px;color:#5A5A5A">* Família Empresária é avaliada à parte e não entra na aderência geral.</p>` : ""}
     <h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">Práticas prioritárias</h2>
     <ol style="padding-left:20px;margin:0">${prioridades || "<li>Nenhuma prática abaixo do esperado para o momento da empresa, conforme declarado.</li>"}</ol>
     <div style="background:#fff;border:1px solid #E3DDD4;border-radius:12px;padding:18px;margin:24px 0">
@@ -73,7 +73,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
 
   const texto = [
     `Olá, ${nome}! Resultado do autodiagnóstico de governança da ${perfil.empresa}:`,
-    `Índice de governança: ${res.indice} de 100 · Estágio ${res.estagio.nome}. ${res.estagio.leitura}`,
+    `Aderência às práticas esperadas: ${res.indice}% · Estágio ${res.estagio.nome}. ${res.estagio.leitura}`,
     "", "Retrato por dimensão:",
     ...res.dimensoes.map((d: any) => `- ${d.nome}: ${d.indice}`),
     "", "Práticas prioritárias:",
@@ -90,8 +90,8 @@ export async function emailAvisoInterno(destinos: string[], perfil: Record<strin
   if (!destinos.length) return false;
   const html = `<p>Novo diagnóstico recebido.</p>
     <p><strong>${esc(perfil.empresa)}</strong> · ${esc(perfil.cidade_uf)}<br>
-    Estágio: <strong>${esc(rel.nivel)}</strong> (índice ${Number(rel.geral_pct)}) · Alertas: ${Number(rel.alertas?.length ?? 0)}</p>
+    Estágio: <strong>${esc(rel.nivel)}</strong> (aderência ${Number(rel.geral_pct)}%) · Alertas: ${Number(rel.alertas?.length ?? 0)}</p>
     <p><a href="${AREA_RESTRITA}">Abrir a área restrita</a></p>`;
-  const texto = `Novo diagnóstico recebido: ${perfil.empresa} (${perfil.cidade_uf}). Estágio ${rel.nivel}, índice ${rel.geral_pct}, ${rel.alertas?.length ?? 0} alerta(s). Área restrita: ${AREA_RESTRITA}`;
+  const texto = `Novo diagnóstico recebido: ${perfil.empresa} (${perfil.cidade_uf}). Estágio ${rel.nivel}, aderência ${rel.geral_pct}%, ${rel.alertas?.length ?? 0} alerta(s). Área restrita: ${AREA_RESTRITA}`;
   return enviar(destinos, `Novo diagnóstico: ${String(perfil.empresa)}`, html, texto);
 }
