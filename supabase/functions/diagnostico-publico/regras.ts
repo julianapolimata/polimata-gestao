@@ -5,7 +5,7 @@
 // de capital fechado, adaptadas ao porte e ao momento da empresa), acrescido
 // de D4.4 (tecnologia e LGPD) e da dimensão D7 (finanças e caixa).
 
-export const VERSAO = "2026.12-v5";
+export const VERSAO = "2026.12-v6";
 
 export type Perfil = { propriedade: "A1" | "A2" | "A3"; fase: "B1" | "B2" | "B3"; familia: "C0" | "C1" | "C2" | "C3" };
 
@@ -33,6 +33,27 @@ export function peso(fase: string, dim: string) {
   if (dim === "D6") return 15; // só como referência para ordenar prioridades
   return PESOS_ORIGINAIS[fase][dim] * 0.70;
 }
+
+// Frentes de serviço da Polímata, mostradas ao cliente em "Como a Polímata pode ajudar"
+// (o que fazemos, nunca o passo a passo).
+export const FRENTES: Record<string, { nome: string; descricao: string }> = {
+  societaria: { nome: "Governança Societária e Familiar", descricao: "Estruturamos as regras entre sócios e família: contrato e acordo de sócios, separação patrimonial, sucessão e protocolo familiar." },
+  decisao:    { nome: "Instâncias de Decisão", descricao: "Organizamos os fóruns de decisão: reuniões de sócios e diretoria, conselho consultivo e avaliação da gestão." },
+  estrategia: { nome: "Estratégia e Gestão", descricao: "Apoiamos a definição de propósito, plano estratégico, metas e papéis, com indicadores para acompanhar o rumo da empresa." },
+  controles:  { nome: "Controles Internos", descricao: "Mapeamos processos, desenhamos e testamos controles e acompanhamos os planos de ação, para reduzir erros, perdas e desvios." },
+  riscos:     { nome: "Riscos, Compliance e Integridade", descricao: "Mapeamos os riscos do negócio e estruturamos código de conduta, canal de denúncias e regras para conflitos de interesse." },
+  financeira: { nome: "Gestão Financeira", descricao: "Organizamos números e caixa: DRE gerencial, fluxo de caixa, destino dos recursos, margem, preço e orçamento." },
+};
+const FRENTE_DA_PERGUNTA: Record<string, string> = {
+  "D0.1": "estrategia", "D0.2": "estrategia", "D0.3": "estrategia",
+  "D1.1": "societaria", "D1.2": "societaria", "D1.3": "societaria",
+  "D2.1": "decisao", "D2.2": "decisao", "D2.3": "decisao",
+  "D3.1": "estrategia", "D3.2": "controles", "D3.3": "estrategia",
+  "D8.1": "controles", "D8.2": "controles", "D4.2": "controles", "D4.4": "controles",
+  "D4.1": "riscos", "D5.1": "riscos", "D5.2": "riscos", "D5.3": "riscos",
+  "D4.3": "financeira", "D7.1": "financeira", "D7.5": "financeira", "D7.2": "financeira", "D7.3": "financeira", "D7.4": "financeira",
+  "D6.1": "societaria", "D6.2": "societaria", "D6.3": "societaria",
+};
 
 export type Pergunta = {
   id: string; dim: string; titulo: string;
@@ -199,6 +220,15 @@ export function calcular(perfil: Perfil, respostas: Record<string, string>) {
     .slice(0, 3)
     .map(({ q }) => ({ id: q.id, titulo: q.titulo, dimensao: DIMENSOES.find((d) => d.id === q.dim)!.nome, porque: q.porque }));
 
+  // Como a Polímata pode ajudar: as frentes ligadas às práticas prioritárias, sem repetir
+  const ajuda: { frente: string; nome: string; descricao: string; praticas: string[] }[] = [];
+  for (const p of prioridades) {
+    const f = FRENTE_DA_PERGUNTA[p.id];
+    let item = ajuda.find((a) => a.frente === f);
+    if (!item) { item = { frente: f, nome: FRENTES[f].nome, descricao: FRENTES[f].descricao, praticas: [] }; ajuda.push(item); }
+    item.praticas.push(p.titulo);
+  }
+
   const naoSei = exigiveis.filter((q) => respostas[q.id] === "ns").map((q) => q.id);
   const opacidade = naoSei.length / exigiveis.length > 0.3;
 
@@ -216,6 +246,7 @@ export function calcular(perfil: Perfil, respostas: Record<string, string>) {
     estagio: est,
     dimensoes: dimensoesCliente,
     prioridades,
+    ajuda,
     opacidade,
     proximo_estagio: proximoEstagio,
   };

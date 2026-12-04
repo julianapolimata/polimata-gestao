@@ -61,8 +61,14 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     <h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
     <table role="presentation" style="width:100%;border-collapse:collapse">${barras}</table>
     ${temFamilia ? `<p style="font-size:12px;color:#5A5A5A">* Família Empresária é avaliada à parte e não entra na aderência geral.</p>` : ""}
-    <h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">Práticas prioritárias</h2>
+    <h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">O que priorizar</h2>
     <ol style="padding-left:20px;margin:0">${prioridades || "<li>Nenhuma prática abaixo do esperado para o momento da empresa, conforme declarado.</li>"}</ol>
+    ${(res.ajuda || []).length ? `<h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">Como a Polímata pode ajudar</h2>` + res.ajuda.map((a: any) => `
+    <div style="background:#fff;border:1px solid #E3DDD4;border-left:4px solid #C8895C;border-radius:8px;padding:14px;margin:0 0 10px">
+      <strong style="color:#0A2540">${esc(a.nome)}</strong>
+      <div style="font-size:14px;margin:4px 0 6px">${esc(a.descricao)}</div>
+      <div style="font-size:12px;color:#5A5A5A">Ligado a: ${esc(a.praticas.join(" · "))}</div>
+    </div>`).join("") : ""}
     <div style="background:#fff;border:1px solid #E3DDD4;border-radius:12px;padding:18px;margin:24px 0">
       <strong style="color:#0A2540">Próximo passo: a conversa de devolutiva</strong>
       <p style="margin:6px 0 14px">Em 30 minutos, apresentamos a leitura completa do diagnóstico e o que priorizar. Sem compromisso.</p>
@@ -78,8 +84,10 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     `Aderência às práticas de governança: ${res.indice}% · Estágio: ${res.estagio.nome}. ${res.estagio.leitura}`,
     "", "Retrato por dimensão:",
     ...res.dimensoes.map((d: any) => `- ${d.nome}: ${d.indice}%`),
-    "", "Práticas prioritárias:",
+    "", "O que priorizar:",
     ...res.prioridades.map((p: any, i: number) => `${i + 1}. ${p.titulo} (${p.dimensao}): ${p.porque}`),
+    "", "Como a Polímata pode ajudar:",
+    ...(res.ajuda || []).map((a: any) => `- ${a.nome}: ${a.descricao}`),
     "", `Agende a devolutiva: ${WHATSAPP} ou responda este e-mail.`,
     "", "Este diagnóstico é um ponto de partida, não um laudo: o resultado se baseia apenas nas respostas informadas.",
   ].join("\n");
