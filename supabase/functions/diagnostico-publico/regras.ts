@@ -39,7 +39,7 @@ export function peso(fase: string, dim: string) {
 export const FRENTES: Record<string, { nome: string; descricao: string }> = {
   societaria: { nome: "Governança Societária e Familiar", descricao: "Estruturamos as regras entre sócios e família: contrato e acordo de sócios, separação patrimonial, sucessão e protocolo familiar." },
   decisao:    { nome: "Instâncias de Decisão", descricao: "Organizamos os fóruns de decisão: reuniões de sócios e diretoria, regimentos e atas, conselho consultivo e avaliação da gestão." },
-  estrategia: { nome: "Estratégia e Gestão", descricao: "Apoiamos na definição de propósito, plano estratégico, metas e papéis, com indicadores para acompanhar o rumo da empresa." },
+  estrategia: { nome: "Estratégia e Gestão", descricao: "Apoiamos a definição de propósito, plano estratégico, metas e papéis, com indicadores para acompanhar o rumo da empresa." },
   controles:  { nome: "Controles Internos", descricao: "Mapeamos processos, desenhamos e testamos controles e acompanhamos os planos de ação, para reduzir erros, perdas e desvios." },
   riscos:     { nome: "Riscos, Compliance e Integridade", descricao: "Mapeamos os riscos do negócio e estruturamos código de conduta, canal de denúncias, regras para conflitos de interesse e critérios para escolher e acompanhar fornecedores." },
   financeira: { nome: "Gestão Financeira", descricao: "Organizamos números e caixa: DRE gerencial, fluxo de caixa, destino dos recursos e orçamento." },
@@ -81,40 +81,40 @@ export const PERGUNTAS: Pergunta[] = [
     servico: "DRE gerencial e painel de indicadores", base: "COSO 2013, princípios 13 e 14" },
 
   { id: "D1.1", dim: "D1", titulo: "Contrato social", exigivel: sempre,
-    porque: "Um contrato social genérico deixa sem regra quem decide o quê, justamente quando há divergência.",
+    porque: "Um contrato social genérico não define quem decide o quê, justamente quando há divergência.",
     servico: "Revisão societária", base: "IBGC 6ª ed., cap. 1 (Sócios)" },
   { id: "D1.2", dim: "D1", titulo: "Acordo de sócios", exigivel: maisDeUmSocio,
-    porque: "Sem acordo de sócios, saídas, conflitos e sucessões viram disputas sem regra.",
+    porque: "Sem acordo de sócios, saídas, conflitos e sucessões se tornam disputas sem regras definidas.",
     servico: "Acordo de sócios", base: "IBGC 6ª ed., cap. 1 (Sócios)" },
   { id: "D1.3", dim: "D1", titulo: "Patrimônio dos sócios × patrimônio da empresa", exigivel: sempre,
     porque: "A mistura de patrimônio expõe os sócios a responsabilização pessoal e distorce o resultado da empresa.",
     servico: "Governança patrimonial e política de remuneração dos sócios", base: "Código Civil art. 50 (Lei 13.874/2019); IBGC 6ª ed., cap. 1" },
 
   { id: "D2.1", dim: "D2", titulo: "Onde as decisões estratégicas são tomadas", exigivel: sempre,
-    porque: "Decisões sem fórum nem registro se perdem, se repetem e não são cobradas.",
+    porque: "Decisões sem fórum nem registro se perdem, se repetem e não têm acompanhamento.",
     servico: "Rito de reuniões de sócios e diretoria", base: "IBGC 6ª ed., caps. 1 e 2" },
   { id: "D2.2", dim: "D2", titulo: "Conselho consultivo ou de administração", exigivel: foraDaFaseInicial,
-    porque: "Sem visão externa, os sócios decidem sozinhos temas para os quais a empresa já pede outra régua.",
+    porque: "Sem visão externa, os sócios decidem sozinhos temas cuja complexidade já exige perspectivas independentes.",
     servico: "Estruturação de conselho consultivo", base: "IBGC 6ª ed., cap. 2 (Conselho)" },
   { id: "D2.3", dim: "D2", titulo: "Avaliação da gestão", exigivel: foraDaFaseInicial,
-    porque: "Sem avaliação, a gestão não sabe o que se espera dela e os sócios não sabem o que cobrar.",
+    porque: "Sem avaliação, a gestão desconhece o que se espera dela, e os sócios não têm parâmetros para acompanhá-la.",
     servico: "Avaliação da diretoria e do conselho", base: "IBGC 6ª ed., caps. 2 e 3" },
 
   { id: "D3.1", dim: "D3", titulo: "Papéis e responsabilidades", exigivel: sempre,
     porque: "Funções pouco claras geram retrabalho, lacunas e dependência de poucas pessoas.",
     servico: "Cargos e responsabilidades", base: "COSO 2013, princípios 3 e 5" },
   { id: "D3.2", dim: "D3", titulo: "Alçadas de aprovação", exigivel: sempre,
-    porque: "Sem alçadas, ou tudo para nos sócios, ou qualquer um compromete a empresa.",
+    porque: "Sem alçadas definidas, as decisões se concentram nos sócios ou qualquer pessoa pode comprometer a empresa.",
     servico: "Política de alçadas", base: "COSO 2013, princípio 10 (autorização)" },
   { id: "D3.3", dim: "D3", titulo: "Metas e desempenho dos gestores", exigivel: sempre,
     porque: "Sem metas, o desempenho depende do esforço individual, não de direção.",
     servico: "Metas e avaliação de desempenho", base: "IBGC 6ª ed., cap. 3; COSO 2013, princípio 5" },
 
   { id: "D8.1", dim: "D8", titulo: "Processos documentados", exigivel: sempre,
-    porque: "Processos que só existem na cabeça de quem executa se perdem com uma saída e se repetem com erros.",
+    porque: "Processos conhecidos apenas por quem os executa se perdem com a saída dessas pessoas e se repetem com erros.",
     servico: "Mapeamento de processos e POPs", base: "COSO 2013, princípio 12; IIA Três Linhas" },
   { id: "D8.2", dim: "D8", titulo: "Controles nas áreas críticas", exigivel: sempre,
-    porque: "Sem controles definidos nas áreas críticas, erros e desvios só aparecem quando já viraram prejuízo.",
+    porque: "Sem controles definidos nas áreas críticas, erros e desvios só aparecem quando já se converteram em prejuízo.",
     servico: "Matriz de riscos e controles e desenho dos controles", base: "COSO 2013, princípios 10 e 12" },
 
   { id: "D4.1", dim: "D4", titulo: "Gestão de riscos", exigivel: sempre,
@@ -131,26 +131,26 @@ export const PERGUNTAS: Pergunta[] = [
     servico: "Controles de TI e adequação à LGPD", base: "COSO 2013, princípio 11; Lei 13.709/2018 (LGPD)" },
 
   { id: "D5.1", dim: "D4", titulo: "Código de conduta", exigivel: sempre,
-    porque: "Sem regras de conduta escritas, cada um aplica a sua, e a empresa responde por todas.",
+    porque: "Sem regras de conduta escritas, cada pessoa adota o próprio critério, e a empresa responde por todos.",
     servico: "Código de conduta", base: "IBGC 6ª ed., cap. 5; Decreto 11.129/2022, art. 57" },
   { id: "D5.2", dim: "D4", titulo: "Canal de denúncias", exigivel: sempre,
     porque: "Sem canal seguro, problemas graves chegam tarde, ou não chegam.",
     servico: "Canal de denúncias", base: "IBGC 6ª ed., cap. 5; Decreto 11.129/2022, art. 57" },
   { id: "D5.3", dim: "D4", titulo: "Conflitos de interesse", exigivel: sempre,
-    porque: "Transações com partes ligadas sem regra corroem a confiança entre sócios e geram risco fiscal.",
+    porque: "Transações com partes relacionadas sem regra corroem a confiança entre sócios e geram risco fiscal.",
     servico: "Política de partes relacionadas", base: "IBGC 6ª ed., cap. 5 (Conflito de interesses)" },
   { id: "D5.4", dim: "D4", titulo: "Gestão de fornecedores", exigivel: sempre,
     porque: "Sem critérios para escolher e acompanhar fornecedores, a empresa herda os problemas deles: falhas de entrega, fraudes e passivos trabalhistas, fiscais e de corrupção.",
     servico: "Gestão de fornecedores e terceiros (due diligence)", base: "Decreto 11.129/2022, art. 57, XIII; COSO 2013, princípio 7; ISO 37001" },
 
   { id: "D7.1", dim: "D7", titulo: "Visibilidade do caixa", exigivel: sempre,
-    porque: "Sem visibilidade do caixa, a empresa só descobre o aperto quando ele já chegou.",
+    porque: "Sem visibilidade do caixa, a empresa só percebe a falta de recursos quando ela já se instalou.",
     servico: "Fluxo de caixa projetado", base: "COSO 2013, princípio 13; CPC 03" },
   { id: "D7.5", dim: "D7", titulo: "Destino dos recursos", exigivel: sempre,
-    porque: "Sem saber para onde vai o dinheiro, a empresa fatura bem e, ainda assim, não sobra caixa.",
+    porque: "Sem visibilidade sobre o destino dos recursos, a empresa pode faturar bem e, ainda assim, não gerar caixa.",
     servico: "Gestão de caixa e classificação de despesas", base: "CPC 03 (Demonstração dos Fluxos de Caixa); COSO 2013, princípio 13" },
   { id: "D7.2", dim: "D7", titulo: "Recebimentos e inadimplência", exigivel: sempre,
-    porque: "Recebimentos sem rotina viram dinheiro parado e inadimplência crescente.",
+    porque: "Recebimentos sem rotina se convertem em capital parado e inadimplência crescente.",
     servico: "Gestão de crédito e cobrança", base: "COSO 2013, princípio 10" },
   { id: "D7.3", dim: "D7", titulo: "Margem e formação de preço", exigivel: sempre,
     porque: "Sem margem conhecida, a empresa pode vender mais e lucrar menos.",
@@ -160,7 +160,7 @@ export const PERGUNTAS: Pergunta[] = [
     servico: "Gestão orçamentária e da dívida", base: "COSO 2013, princípios 6 e 16" },
 
   { id: "D6.1", dim: "D6", titulo: "Familiares trabalhando na empresa", exigivel: familiar,
-    porque: "Sem regras para familiares, decisões sobre pessoas viram conflitos de família.",
+    porque: "Sem regras para familiares, decisões sobre pessoas se transformam em conflitos familiares.",
     servico: "Política de familiares na empresa", base: "IBGC, Governança da família empresária" },
   { id: "D6.2", dim: "D6", titulo: "Sucessão", exigivel: familiar,
     porque: "Sucessão sem plano é uma das principais causas de descontinuidade de empresas familiares.",
@@ -188,7 +188,7 @@ const SENTINELAS: { pergunta: string; dispara: (v: string) => boolean; alerta: s
 
 // Estágios (nomes IBGC, faixas Polímata). Autodeclaração: "Avançado" só com verificação.
 export function estagio(idx: number) {
-  if (idx < 20) return { nome: "Embrionário", faixa: "0–19%", leitura: "As práticas de governança ainda não existem ou dependem só dos sócios." };
+  if (idx < 20) return { nome: "Embrionário", faixa: "0–19%", leitura: "As práticas de governança ainda não existem ou dependem exclusivamente dos sócios." };
   if (idx < 40) return { nome: "Inicial", faixa: "20–39%", leitura: "As primeiras práticas surgiram, mas são informais e pouco consistentes." };
   if (idx < 60) return { nome: "Básico", faixa: "40–59%", leitura: "Os fundamentos estão formalizados; faltam regularidade e acompanhamento." };
   if (idx < 80) return { nome: "Sólido", faixa: "60–79%", leitura: "As práticas são formais, regulares e acompanhadas." };

@@ -95,8 +95,8 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
   const html = moldura(`
     <h1 style="font-family:${TITULO};font-weight:500;font-size:24px;color:#0A2540;margin:0 0 16px">Resultado do autodiagnóstico de governança</h1>
     <p style="margin:0 0 12px">Olá, ${esc(nome)}!</p>
-    <p style="margin:0 0 12px">Agradecemos por responder o diagnóstico da <strong>${esc(perfil.empresa)}</strong>.</p>
-    <p style="margin:0 0 12px">Este é o resultado:</p>
+    <p style="margin:0 0 12px">Agradecemos por responder ao diagnóstico da <strong>${esc(perfil.empresa)}</strong>.</p>
+    <p style="margin:0 0 12px">Segue o resultado:</p>
     <div style="background:#0A2540;color:#fff;border-radius:12px;padding:16px 18px;margin:16px 0 6px">
       <table role="presentation" style="width:100%;border-collapse:collapse"><tr>
         <td style="vertical-align:bottom;padding-right:14px;white-space:nowrap">
@@ -127,17 +127,17 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     </div>`).join("") : ""}
     <div style="background:#fff;border:1px solid #E3DDD4;border-radius:12px;padding:18px;margin:24px 0">
       <strong style="color:#0A2540">Próximo passo: a conversa de devolutiva</strong>
-      <p style="margin:6px 0 14px">Em 30 minutos, apresentamos a leitura completa do diagnóstico e o que priorizar. Sem compromisso.</p>
+      <p style="margin:6px 0 14px">Em 30 minutos, apresentamos a leitura completa do diagnóstico e as prioridades recomendadas, sem compromisso.</p>
       <a href="${WHATSAPP}" style="background:#C8895C;color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold">Agendar a devolutiva</a>
-      <p style="font-size:13px;color:#5A5A5A;margin:14px 0 0">Ou responda este e-mail.</p>
+      <p style="font-size:13px;color:#5A5A5A;margin:14px 0 0">Se preferir, responda a este e-mail.</p>
     </div>
     <p style="font-size:12px;color:#5A5A5A">Este diagnóstico é um ponto de partida, não um laudo: o resultado se baseia apenas nas respostas informadas e serve para orientar a conversa sobre governança, não para atestar a situação da empresa.</p>
   `);
 
   const texto = [
     `Olá, ${nome}!`, "",
-    `Agradecemos por responder o diagnóstico da ${perfil.empresa}.`, "",
-    "Este é o resultado:", "",
+    `Agradecemos por responder ao diagnóstico da ${perfil.empresa}.`, "",
+    "Segue o resultado:", "",
     `Aderência às práticas de governança: ${res.indice}% · Estágio: ${res.estagio.nome}. ${res.estagio.leitura}`,
     "", "Retrato por dimensão:",
     ...res.dimensoes.map((d: any) => `- ${d.nome}: ${d.indice}%`),
@@ -145,7 +145,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     ...res.prioridades.map((p: any, i: number) => `${i + 1}. ${p.titulo} (${p.dimensao}): ${p.porque}`),
     "", "Como a Polímata pode ajudar:",
     ...(res.ajuda || []).map((a: any) => `- ${a.nome}: ${a.descricao}`),
-    "", `Agende a devolutiva: ${WHATSAPP} ou responda este e-mail.`,
+    "", `Agende a devolutiva: ${WHATSAPP} ou responda a este e-mail.`,
     "", "Este diagnóstico é um ponto de partida, não um laudo: o resultado se baseia apenas nas respostas informadas.",
   ].join("\n");
 

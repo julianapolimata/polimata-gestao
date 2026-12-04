@@ -37,22 +37,22 @@ export async function emailConvite(d: { email: string; nome: string | null; empr
   const html = moldura(`
     <h1 style="font-family:${TITULO};font-weight:500;font-size:24px;color:#0A2540;margin:0 0 16px">Diagnóstico de Governança</h1>
     <p>${esc(ola)}</p>
-    <p>Convidamos você a responder o <strong>Diagnóstico de Governança</strong> da Polímata: um retrato da governança da sua empresa, calibrado ao porte, ao momento do negócio e à composição societária.</p>
-    <p>Leva cerca de 10 minutos. O resultado aparece na hora e você também o recebe por e-mail.</p>
+    <p>Convidamos você a responder ao <strong>Diagnóstico de Governança</strong> da Polímata: um retrato da governança da sua empresa, calibrado ao porte, ao momento do negócio e à composição societária.</p>
+    <p>O preenchimento leva cerca de 10 minutos. O resultado aparece na hora e você também o recebe por e-mail.</p>
     <p style="margin:24px 0"><a href="${esc(d.link)}" style="background:#C8895C;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold">Responder o diagnóstico</a></p>
     <p style="font-size:13px;color:#5A5A5A">O link é pessoal, vale até ${esc(validade)} e só aceita respostas de <span style="white-space:nowrap">${esc(d.email)}</span>.</p>
-    <p>Ficou com alguma dúvida? É só responder este e-mail.</p>
+    <p>Em caso de dúvidas, basta responder a este e-mail.</p>
     <p style="margin-top:24px">Juliana Carolino<br><span style="color:#5A5A5A">Polímata Consultoria em GRC</span></p>
     <p style="font-size:12px;color:#5A5A5A;margin-top:24px;text-align:center">Se o botão não funcionar, copie este endereço no navegador:<br><span style="word-break:break-all">${esc(d.link)}</span></p>
   `);
 
   const texto = [
     ola, "",
-    `Convidamos você a responder o Diagnóstico de Governança da Polímata: um retrato da governança da sua empresa, calibrado ao porte, ao momento do negócio e à composição societária.`,
-    "Leva cerca de 10 minutos. O resultado aparece na hora e você também o recebe por e-mail.", "",
+    `Convidamos você a responder ao Diagnóstico de Governança da Polímata: um retrato da governança da sua empresa, calibrado ao porte, ao momento do negócio e à composição societária.`,
+    "O preenchimento leva cerca de 10 minutos. O resultado aparece na hora e você também o recebe por e-mail.", "",
     `Responder o diagnóstico: ${d.link}`, "",
     `O link é pessoal, vale até ${validade} e só aceita respostas de ${d.email}.`,
-    "Ficou com alguma dúvida? É só responder este e-mail.", "",
+    "Em caso de dúvidas, basta responder a este e-mail.", "",
     "Juliana Carolino", "Polímata Consultoria em GRC",
   ].join("\n");
 
