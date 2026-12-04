@@ -50,7 +50,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     <h1 style="font-size:22px;color:#0A2540;margin:0 0 16px">Resultado do autodiagnóstico de governança</h1>
     <p>Olá, ${esc(nome)}! Agradecemos por responder o diagnóstico da <strong>${esc(perfil.empresa)}</strong>. Este é o resultado:</p>
     <div style="background:#0A2540;color:#fff;border-radius:12px;padding:18px;margin:16px 0">
-      <div style="font-size:13px;color:#C8895C;font-weight:bold">ÍNDICE ${Number(res.indice)} · ESTÁGIO</div>
+      <div style="font-size:13px;color:#C8895C;font-weight:bold">ÍNDICE DE GOVERNANÇA: ${Number(res.indice)} DE 100 · ESTÁGIO</div>
       <div style="font-size:22px;font-weight:bold;margin:4px 0">${esc(res.estagio.nome)}</div>
       <div style="color:#D9E2EC;font-size:14px">${esc(res.estagio.leitura)}</div>
     </div>
@@ -73,7 +73,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
 
   const texto = [
     `Olá, ${nome}! Resultado do autodiagnóstico de governança da ${perfil.empresa}:`,
-    `Índice ${res.indice} · Estágio ${res.estagio.nome}. ${res.estagio.leitura}`,
+    `Índice de governança: ${res.indice} de 100 · Estágio ${res.estagio.nome}. ${res.estagio.leitura}`,
     "", "Retrato por dimensão:",
     ...res.dimensoes.map((d: any) => `- ${d.nome}: ${d.indice}`),
     "", "Práticas prioritárias:",
