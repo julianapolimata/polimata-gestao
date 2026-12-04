@@ -93,7 +93,7 @@ const ENUMS: Record<string, string[]> = {
   propriedade: ["A1", "A2", "A3"],
   fase: ["B1", "B2", "B3"],
   familia: ["C0", "C1", "C2", "C3"],
-  faturamento: ["ate4_8", "4_8a30", "30a100", "100a300", "300mais", "nao_informar"],
+  faturamento: ["ate360k", "360ka4_8", "4_8a78", "78a300", "300mais"],
 };
 const MOTIVOS = ["crescimento", "sucessao", "socio_investidor", "financeiro", "exigencia", "organizacao", "outro"];
 
@@ -128,7 +128,6 @@ function validarPerfil(p: any) {
   for (const k of ["faturamento"]) {
     if (p[k]) { if (!ENUMS[k].includes(p[k])) return null; out[k] = p[k]; }
   }
-  if (p.erp) { const e = texto(p.erp, 1, 80); if (!e) return null; out.erp = e; }
   if (p.motivacao_outro) { const e = texto(p.motivacao_outro, 1, 200); if (!e) return null; out.motivacao_outro = e; }
   return out;
 }

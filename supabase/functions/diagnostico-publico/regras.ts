@@ -82,7 +82,7 @@ export const PERGUNTAS: Pergunta[] = [
     porque: "Funções pouco claras geram retrabalho, lacunas e dependência de poucas pessoas.",
     servico: "Cargos e responsabilidades", base: "COSO 2013, princípios 3 e 5" },
   { id: "D3.2", dim: "D3", titulo: "Alçadas de aprovação", exigivel: sempre,
-    porque: "Sem alçadas, ou tudo para no dono, ou qualquer um compromete a empresa.",
+    porque: "Sem alçadas, ou tudo para nos sócios, ou qualquer um compromete a empresa.",
     servico: "Política de alçadas", base: "COSO 2013, princípio 10 (autorização)" },
   { id: "D3.3", dim: "D3", titulo: "Metas e desempenho dos gestores", exigivel: sempre,
     porque: "Sem metas, o desempenho depende do esforço individual, não de direção.",
@@ -151,7 +151,7 @@ const SENTINELAS: { pergunta: string; dispara: (v: string) => boolean; alerta: s
 
 // Estágios (nomes IBGC, faixas Polímata). Autodeclaração: "Avançado" só com verificação.
 export function estagio(idx: number) {
-  if (idx < 20) return { nome: "Embrionário", faixa: "0–19", leitura: "As práticas de governança ainda não existem ou dependem só da pessoa do dono." };
+  if (idx < 20) return { nome: "Embrionário", faixa: "0–19", leitura: "As práticas de governança ainda não existem ou dependem só dos sócios." };
   if (idx < 40) return { nome: "Inicial", faixa: "20–39", leitura: "As primeiras práticas surgiram, mas são informais e pouco consistentes." };
   if (idx < 60) return { nome: "Básico", faixa: "40–59", leitura: "Os fundamentos estão formalizados; faltam regularidade e acompanhamento." };
   if (idx < 80) return { nome: "Sólido", faixa: "60–79", leitura: "As práticas são formais, regulares e acompanhadas." };
