@@ -111,12 +111,12 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
       <div style="color:#D9E2EC;font-size:13px;line-height:1.45;margin-top:10px">${esc(res.estagio.leitura)}</div>
       ${medidor(res.indice, res.estagio.nome)}
     </div>
-    <p style="font-size:11px;color:#8A8A8A;margin:0 0 12px">Avançado só com verificação independente das práticas, por isso não aparece em autoavaliação. Estágios do IBGC, faixas da Polímata.</p>
+    <p style="font-size:11px;color:#8A8A8A;margin:0 0 12px">O estágio Avançado requer verificação independente das práticas e, por isso, não se aplica à autoavaliação. Estágios do IBGC, faixas da Polímata.</p>
     ${res.opacidade ? `<p style="background:#FBF4EE;border-left:4px solid #C8895C;padding:10px 12px">Muitas respostas foram "Não sei". A falta de visibilidade sobre as próprias práticas já é, em si, um achado de governança.</p>` : ""}
     <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
     ${imgRadar}
     <table role="presentation" style="width:100%;border-collapse:collapse">${barras}</table>
-    ${temFamilia ? `<p style="font-size:12px;color:#5A5A5A">* Família Empresária é avaliada à parte e não entra na aderência geral.</p>` : ""}
+    ${temFamilia ? `<p style="font-size:12px;color:#5A5A5A">* Família Empresária é analisada separadamente e não compõe o índice de aderência geral.</p>` : ""}
     <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">O que priorizar</h2>
     <ol style="padding-left:20px;margin:0">${prioridades || "<li>Nenhuma prática abaixo do esperado para o momento da empresa, conforme declarado.</li>"}</ol>
     ${(res.ajuda || []).length ? `<h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">Como a Polímata pode ajudar</h2>` + res.ajuda.map((a: any) => `
