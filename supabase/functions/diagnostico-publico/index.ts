@@ -233,10 +233,13 @@ Deno.serve(async (req) => {
 
       // E-mails: resultado para quem respondeu e aviso para a Polímata (falha não desfaz a gravação)
       const admins = (await sql`select email from diagnostico.administradores`).map((a) => a.email as string);
-      await Promise.allSettled([
+      // Enviados em segundo plano: a tela do resultado não espera pelo e-mail (nem pela imagem do radar)
+      const envios = Promise.allSettled([
         emailResultado(perfil, resultadoCliente),
         emailAvisoInterno(admins, perfil, relatorioInterno),
       ]);
+      const rt = (globalThis as any).EdgeRuntime;
+      if (rt?.waitUntil) rt.waitUntil(envios); else await envios;
       return json({ ok: true, resultado: resultadoCliente }, 200, origem);
     }
 

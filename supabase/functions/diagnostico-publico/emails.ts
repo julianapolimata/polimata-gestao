@@ -1,6 +1,8 @@
 // E-mails do diagnóstico, enviados pelo Resend (chave no segredo RESEND_API_KEY).
 // Falha no envio nunca impede a gravação do diagnóstico.
 
+import { radarPngBase64 } from "./radar.ts";
+
 const REMETENTE = "Polímata GRC <diagnostico@polimatagrc.com.br>";
 const RESPONDER_PARA = "contato@polimatagrc.com.br";
 const WHATSAPP = "https://wa.me/5519997793378";
@@ -28,14 +30,16 @@ function moldura(conteudo: string) {
 const esc = (t: unknown) =>
   String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-async function enviar(para: string[], assunto: string, html: string, texto: string) {
+type Anexo = { filename: string; content: string; content_id?: string };
+
+async function enviar(para: string[], assunto: string, html: string, texto: string, anexos: Anexo[] = []) {
   const chave = Deno.env.get("RESEND_API_KEY");
   if (!chave) { console.error("diagnostico-email: RESEND_API_KEY ausente"); return false; }
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: REMETENTE, to: para, reply_to: RESPONDER_PARA, subject: assunto, html, text: texto }),
+      body: JSON.stringify({ from: REMETENTE, to: para, reply_to: RESPONDER_PARA, subject: assunto, html, text: texto, ...(anexos.length ? { attachments: anexos } : {}) }),
       signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) console.error("diagnostico-email: Resend respondeu", r.status);
@@ -62,6 +66,11 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
   const prioridades = res.prioridades.map((p: any) =>
     `<li style="margin-bottom:10px"><strong>${esc(p.titulo)}</strong> <span style="color:#5A5A5A">· ${esc(p.dimensao)}</span><br><span style="color:#15365A">${esc(p.porque)}</span></li>`).join("");
   const temFamilia = res.dimensoes.some((d: any) => d.separada);
+  // Radar como imagem embutida (cid); se não for possível gerar, o e-mail segue só com as barras
+  const radar = await radarPngBase64(res.dimensoes.filter((d: any) => !d.separada));
+  const imgRadar = radar
+    ? `<div style="background:#fff;border:1px solid #E3DDD4;border-radius:12px;padding:8px;margin:0 0 14px;text-align:center"><img src="cid:radar-diagnostico" width="460" alt="Gráfico radar da aderência por dimensão" style="display:block;width:100%;max-width:460px;height:auto;margin:0 auto;border:0"></div>`
+    : "";
 
   const html = moldura(`
     <h1 style="font-family:${TITULO};font-weight:500;font-size:24px;color:#0A2540;margin:0 0 16px">Resultado do autodiagnóstico de governança</h1>
@@ -76,6 +85,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     <p style="font-size:12px;color:#5A5A5A">Estágios: Embrionário (0–19%) · Inicial (20–39%) · Básico (40–59%) · Sólido (60–79%) · Avançado. O estágio Avançado só é atribuído após verificação independente das práticas, por isso não aparece em uma autoavaliação. Estágios baseados no IBGC, com faixas definidas pela Polímata.</p>
     ${res.opacidade ? `<p style="background:#FBF4EE;border-left:4px solid #C8895C;padding:10px 12px">Muitas respostas foram "Não sei". A falta de visibilidade sobre as próprias práticas já é, em si, um achado de governança.</p>` : ""}
     <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
+    ${imgRadar}
     <table role="presentation" style="width:100%;border-collapse:collapse">${barras}</table>
     ${temFamilia ? `<p style="font-size:12px;color:#5A5A5A">* Família Empresária é avaliada à parte e não entra na aderência geral.</p>` : ""}
     <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">O que priorizar</h2>
@@ -108,7 +118,8 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     "", "Este diagnóstico é um ponto de partida, não um laudo: o resultado se baseia apenas nas respostas informadas.",
   ].join("\n");
 
-  return enviar([String(perfil.email)], `Resultado do diagnóstico de governança · ${String(perfil.empresa)}`, html, texto);
+  return enviar([String(perfil.email)], `Resultado do diagnóstico de governança · ${String(perfil.empresa)}`, html, texto,
+    radar ? [{ filename: "radar-diagnostico.png", content: radar, content_id: "radar-diagnostico" }] : []);
 }
 
 // Aviso interno para a Polímata (sem respostas detalhadas: elas ficam na área restrita)
