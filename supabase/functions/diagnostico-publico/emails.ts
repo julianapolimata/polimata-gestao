@@ -53,7 +53,7 @@ async function enviar(para: string[], assunto: string, html: string, texto: stri
 
 // Medidor fino: barra dividida nos 5 estágios, preenchida até a aderência, com o estágio atual em destaque.
 // Avançado fica tracejado (só com verificação independente).
-const ESTAGIOS: [string, number][] = [["Embrionário", 0], ["Inicial", 20], ["Básico", 40], ["Sólido", 60], ["Avançado", 80]];
+const ESTAGIOS: [string, number][] = [["Embrionário", 0], ["Inicial", 20], ["Intermediário", 40], ["Sólido", 60], ["Avançado", 80]];
 function medidor(indice: number, atual: string) {
   const v = Math.max(0, Math.min(100, Number(indice) || 0));
   const barras = ESTAGIOS.map(([n, ini], i) => {
@@ -111,7 +111,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
       <div style="color:#D9E2EC;font-size:13px;line-height:1.45;margin-top:10px">${esc(res.estagio.leitura)}</div>
       ${medidor(res.indice, res.estagio.nome)}
     </div>
-    <p style="font-size:11px;color:#8A8A8A;margin:0 0 12px">O estágio Avançado requer verificação independente das práticas e, por isso, não se aplica à autoavaliação. Estágios do IBGC, faixas da Polímata.</p>
+    <p style="font-size:11px;color:#8A8A8A;margin:0 0 12px">O estágio Avançado requer verificação independente das práticas e, por isso, não se aplica à autoavaliação. Estágios baseados no IBGC, faixas da Polímata.</p>
     ${res.opacidade ? `<p style="background:#FBF4EE;border-left:4px solid #C8895C;padding:10px 12px">Muitas respostas foram "Não sei". A falta de visibilidade sobre as próprias práticas já é, em si, um achado de governança.</p>` : ""}
     <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
     ${imgRadar}
