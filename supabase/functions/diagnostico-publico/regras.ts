@@ -4,11 +4,12 @@
 // Base: questionário Polímata de autodiagnóstico (práticas IBGC para empresas
 // de capital fechado, adaptadas ao porte e ao momento da empresa), acrescido
 // da dimensão D7 (finanças e caixa). Versão enxuta (v8): 16 práticas.
+// Escala de 4 níveis (v9): 0 não existe, 1 informal ou parcial, 2 formalizado, 3 acompanhado e revisado.
 
 // Perguntas retiradas na v8: ignoradas se ainda chegarem de uma página antiga.
 export const RETIRADAS = new Set(["D0.1", "D1.1", "D2.3", "D3.3", "D8.2", "D4.4", "D5.2", "D5.4", "D4.3", "D7.5", "D7.2"]);
 
-export const VERSAO = "2026.12-v8";
+export const VERSAO = "2026.12-v9";
 
 export type Perfil = { propriedade: "A1" | "A2" | "A3"; fase: "B1" | "B2" | "B3"; familia: "C0" | "C1" | "C2" | "C3" };
 
@@ -140,13 +141,13 @@ export const PERGUNTAS: Pergunta[] = [
     servico: "Protocolo familiar e conselho de família", base: "IBGC, Governança da família empresária" },
 ];
 
-export const VALORES_VALIDOS = new Set(["0", "1", "2", "3", "4", "ns"]);
+export const VALORES_VALIDOS = new Set(["0", "1", "2", "3", "ns"]);
 
 // Perguntas-sentinela: alerta interno, seja qual for a média.
 const SENTINELAS: { pergunta: string; dispara: (v: string) => boolean; alerta: string }[] = [
   { pergunta: "D1.3", dispara: (v) => v === "0" || v === "1" || v === "ns", alerta: "Patrimônio dos sócios e da empresa misturado: risco de confusão patrimonial (CC art. 50)." },
   { pergunta: "D4.2", dispara: (v) => v === "0" || v === "ns", alerta: "A mesma pessoa compra, aprova, paga e concilia: risco alto de erro e fraude." },
-  { pergunta: "D5.3", dispara: (v) => v === "0" || v === "1" || v === "ns", alerta: "Conflitos de interesse sem regra: risco de distribuição disfarçada de lucros e de conflito entre sócios." },
+  { pergunta: "D5.3", dispara: (v) => v === "0" || v === "ns", alerta: "Conflitos de interesse sem regra: risco de distribuição disfarçada de lucros e de conflito entre sócios." },
   { pergunta: "D3.2", dispara: (v) => v === "0", alerta: "Sem alçadas: qualquer pessoa compra, contrata ou paga." },
   { pergunta: "D7.1", dispara: (v) => v === "0" || v === "ns", alerta: "Nenhuma projeção de caixa: decisões financeiras no escuro." },
   { pergunta: "D6.2", dispara: (v) => v === "0" || v === "ns", alerta: "Sucessão nunca tratada em empresa familiar: risco de continuidade." },
@@ -174,7 +175,7 @@ export function calcular(perfil: Perfil, respostas: Record<string, string>) {
   const indices: Record<string, number | null> = {};
   for (const d of DIMENSOES) {
     const qs = exigiveis.filter((q) => q.dim === d.id);
-    indices[d.id] = qs.length ? Math.round((qs.reduce((s, q) => s + val(q.id), 0) / (4 * qs.length)) * 100) : null;
+    indices[d.id] = qs.length ? Math.round((qs.reduce((s, q) => s + val(q.id), 0) / (3 * qs.length)) * 100) : null;
   }
 
   const dimsIndice = DIMENSOES.filter((d) => d.id !== "D6");
@@ -183,8 +184,8 @@ export function calcular(perfil: Perfil, respostas: Record<string, string>) {
   const est = estagio(geral);
 
   const prioridades = exigiveis
-    .filter((q) => val(q.id) < 3)
-    .map((q) => ({ q, nota: (4 - val(q.id)) * peso(perfil.fase, q.dim) }))
+    .filter((q) => val(q.id) < 2)
+    .map((q) => ({ q, nota: (3 - val(q.id)) * peso(perfil.fase, q.dim) }))
     .sort((a, b) => b.nota - a.nota || ORDEM_DIM.indexOf(a.q.dim) - ORDEM_DIM.indexOf(b.q.dim))
     .slice(0, 3)
     .map(({ q }) => ({ id: q.id, titulo: q.titulo, dimensao: DIMENSOES.find((d) => d.id === q.dim)!.nome, porque: q.porque }));
@@ -224,7 +225,7 @@ export function calcular(perfil: Perfil, respostas: Record<string, string>) {
     .map((s) => ({ pergunta: s.pergunta, alerta: s.alerta }));
   if (opacidade) alertas.push({ pergunta: "—", alerta: `Opacidade: ${naoSei.length} de ${exigiveis.length} respostas foram "Não sei".` });
 
-  const lacunas = exigiveis.filter((q) => val(q.id) < 3)
+  const lacunas = exigiveis.filter((q) => val(q.id) < 2)
     .map((q) => ({ pergunta: q.id, titulo: q.titulo, resposta: respostas[q.id], servico: q.servico, base: q.base }));
 
   const relatorioInterno = {
