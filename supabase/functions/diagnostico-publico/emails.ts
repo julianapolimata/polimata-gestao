@@ -74,7 +74,9 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
 
   const html = moldura(`
     <h1 style="font-family:${TITULO};font-weight:500;font-size:24px;color:#0A2540;margin:0 0 16px">Resultado do autodiagnóstico de governança</h1>
-    <p>Olá, ${esc(nome)}! Agradecemos por responder o diagnóstico da <strong>${esc(perfil.empresa)}</strong>. Este é o resultado:</p>
+    <p style="margin:0 0 12px">Olá, ${esc(nome)}!</p>
+    <p style="margin:0 0 12px">Agradecemos por responder o diagnóstico da <strong>${esc(perfil.empresa)}</strong>.</p>
+    <p style="margin:0 0 12px">Este é o resultado:</p>
     <div style="background:#0A2540;color:#fff;border-radius:12px;padding:18px;margin:16px 0">
       <div style="font-family:${TITULO};font-size:34px;font-weight:600;color:#C8895C;line-height:1">${Number(res.indice)}%</div>
       <div style="font-size:12px;color:#D9E2EC;margin:2px 0 12px">de aderência às práticas de governança</div>
@@ -106,7 +108,9 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
   `);
 
   const texto = [
-    `Olá, ${nome}! Resultado do autodiagnóstico de governança da ${perfil.empresa}:`,
+    `Olá, ${nome}!`, "",
+    `Agradecemos por responder o diagnóstico da ${perfil.empresa}.`, "",
+    "Este é o resultado:", "",
     `Aderência às práticas de governança: ${res.indice}% · Estágio: ${res.estagio.nome}. ${res.estagio.leitura}`,
     "", "Retrato por dimensão:",
     ...res.dimensoes.map((d: any) => `- ${d.nome}: ${d.indice}%`),
