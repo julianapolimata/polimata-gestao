@@ -50,8 +50,10 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     <h1 style="font-size:22px;color:#0A2540;margin:0 0 16px">Resultado do autodiagnóstico de governança</h1>
     <p>Olá, ${esc(nome)}! Agradecemos por responder o diagnóstico da <strong>${esc(perfil.empresa)}</strong>. Este é o resultado:</p>
     <div style="background:#0A2540;color:#fff;border-radius:12px;padding:18px;margin:16px 0">
-      <div style="font-size:13px;color:#C8895C;font-weight:bold">ADERÊNCIA ÀS PRÁTICAS ESPERADAS: ${Number(res.indice)}% · ESTÁGIO</div>
-      <div style="font-size:22px;font-weight:bold;margin:4px 0">${esc(res.estagio.nome)}</div>
+      <div style="font-size:30px;font-weight:bold;color:#C8895C;line-height:1">${Number(res.indice)}%</div>
+      <div style="font-size:12px;color:#D9E2EC;margin:2px 0 12px">de aderência às práticas de governança</div>
+      <div style="font-size:11px;letter-spacing:1px;color:#C8895C;font-weight:bold">ESTÁGIO</div>
+      <div style="font-size:22px;font-weight:bold;margin:2px 0 4px">${esc(res.estagio.nome)}</div>
       <div style="color:#D9E2EC;font-size:14px">${esc(res.estagio.leitura)}</div>
     </div>
     <p style="font-size:12px;color:#5A5A5A">Estágios: Embrionário (0–19%) · Inicial (20–39%) · Básico (40–59%) · Sólido (60–79%) · Avançado (com verificação). Nomes dos estágios: IBGC; faixas de aderência: Polímata.</p>
@@ -73,7 +75,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
 
   const texto = [
     `Olá, ${nome}! Resultado do autodiagnóstico de governança da ${perfil.empresa}:`,
-    `Aderência às práticas esperadas: ${res.indice}% · Estágio ${res.estagio.nome}. ${res.estagio.leitura}`,
+    `Aderência às práticas de governança: ${res.indice}% · Estágio: ${res.estagio.nome}. ${res.estagio.leitura}`,
     "", "Retrato por dimensão:",
     ...res.dimensoes.map((d: any) => `- ${d.nome}: ${d.indice}`),
     "", "Práticas prioritárias:",
