@@ -32,13 +32,13 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
   const nome = String(perfil.nome ?? "").trim().split(/\s+/)[0];
   const barras = res.dimensoes.map((d: any) => `
     <tr>
-      <td style="padding:6px 8px 6px 0;font-size:14px;color:#0A2540;white-space:nowrap">${esc(d.nome)}${d.separada ? " *" : ""}</td>
-      <td style="padding:6px 0;width:100%">
+      <td style="padding:6px 8px 6px 0;font-size:14px;color:#0A2540">${esc(d.nome)}${d.separada ? " *" : ""}${d.descricao ? `<div style="font-size:11px;color:#5A5A5A;line-height:1.3;margin-top:2px">${esc(d.descricao)}</div>` : ""}</td>
+      <td style="padding:6px 0;width:45%">
         <div style="background:#EFE7DC;border-radius:6px;height:10px;width:100%">
           <div style="background:#15365A;border-radius:6px;height:10px;width:${Number(d.indice) || 0}%"></div>
         </div>
       </td>
-      <td style="padding:6px 0 6px 8px;font-size:13px;color:#5A5A5A;text-align:right">${Number(d.indice) || 0}</td>
+      <td style="padding:6px 0 6px 8px;font-size:13px;color:#5A5A5A;text-align:right">${Number(d.indice) || 0}%</td>
     </tr>`).join("");
   const prioridades = res.prioridades.map((p: any) =>
     `<li style="margin-bottom:10px"><strong>${esc(p.titulo)}</strong> <span style="color:#5A5A5A">· ${esc(p.dimensao)}</span><br><span style="color:#15365A">${esc(p.porque)}</span></li>`).join("");
@@ -56,7 +56,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
       <div style="font-size:22px;font-weight:bold;margin:2px 0 4px">${esc(res.estagio.nome)}</div>
       <div style="color:#D9E2EC;font-size:14px">${esc(res.estagio.leitura)}</div>
     </div>
-    <p style="font-size:12px;color:#5A5A5A">Estágios: Embrionário (0–19%) · Inicial (20–39%) · Básico (40–59%) · Sólido (60–79%) · Avançado (com verificação). Nomes dos estágios: IBGC; faixas de aderência: Polímata.</p>
+    <p style="font-size:12px;color:#5A5A5A">Estágios: Embrionário (0–19%) · Inicial (20–39%) · Básico (40–59%) · Sólido (60–79%) · Avançado. O estágio Avançado só é atribuído após verificação independente das práticas, por isso não aparece em uma autoavaliação. Estágios baseados no IBGC, com faixas definidas pela Polímata.</p>
     ${res.opacidade ? `<p style="background:#FBF4EE;border-left:4px solid #C8895C;padding:10px 12px">Muitas respostas foram "Não sei". A falta de visibilidade sobre as próprias práticas já é, em si, um achado de governança.</p>` : ""}
     <h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
     <table role="presentation" style="width:100%;border-collapse:collapse">${barras}</table>
@@ -77,7 +77,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     `Olá, ${nome}! Resultado do autodiagnóstico de governança da ${perfil.empresa}:`,
     `Aderência às práticas de governança: ${res.indice}% · Estágio: ${res.estagio.nome}. ${res.estagio.leitura}`,
     "", "Retrato por dimensão:",
-    ...res.dimensoes.map((d: any) => `- ${d.nome}: ${d.indice}`),
+    ...res.dimensoes.map((d: any) => `- ${d.nome}: ${d.indice}%`),
     "", "Práticas prioritárias:",
     ...res.prioridades.map((p: any, i: number) => `${i + 1}. ${p.titulo} (${p.dimensao}): ${p.porque}`),
     "", `Agende a devolutiva: ${WHATSAPP} ou responda este e-mail.`,

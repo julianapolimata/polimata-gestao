@@ -5,34 +5,33 @@
 // de capital fechado, adaptadas ao porte e ao momento da empresa), acrescido
 // de D4.4 (tecnologia e LGPD) e da dimensão D7 (finanças e caixa).
 
-export const VERSAO = "2026.12-v4";
+export const VERSAO = "2026.12-v5";
 
 export type Perfil = { propriedade: "A1" | "A2" | "A3"; fase: "B1" | "B2" | "B3"; familia: "C0" | "C1" | "C2" | "C3" };
 
-export const DIMENSOES: { id: string; nome: string }[] = [
-  { id: "D0", nome: "Fundamentos" },
-  { id: "D1", nome: "Sócios e Propriedade" },
-  { id: "D2", nome: "Instâncias de Decisão" },
-  { id: "D3", nome: "Diretoria e Gestão" },
-  { id: "D8", nome: "Processos e Controles Internos" },
-  { id: "D4", nome: "Riscos e Controles" },
-  { id: "D5", nome: "Conduta e Conflitos" },
-  { id: "D7", nome: "Finanças e Caixa" },
-  { id: "D6", nome: "Família Empresária" }, // avaliada à parte, fora do índice geral
+export const DIMENSOES: { id: string; nome: string; descricao: string }[] = [
+  { id: "D0", nome: "Direcionamento Estratégico", descricao: "Propósito, plano estratégico e os indicadores usados para acompanhar o rumo da empresa." },
+  { id: "D1", nome: "Sócios e Propriedade", descricao: "Regras entre os sócios e separação entre o patrimônio deles e o da empresa." },
+  { id: "D2", nome: "Instâncias de Decisão", descricao: "Onde e como as decisões estratégicas são tomadas, registradas e acompanhadas." },
+  { id: "D3", nome: "Diretoria e Gestão", descricao: "Papéis, limites de aprovação e metas de quem conduz a empresa." },
+  { id: "D8", nome: "Processos e Controles Internos", descricao: "Como as atividades são feitas e conferidas para evitar erros, perdas e desvios." },
+  { id: "D4", nome: "Riscos e Integridade", descricao: "Conhecimento dos riscos do negócio, regras de conduta, canal de relato e cuidado com conflitos de interesse." },
+  { id: "D7", nome: "Finanças e Caixa", descricao: "Confiabilidade dos números, visibilidade do caixa, destino dos recursos, margem e orçamento." },
+  { id: "D6", nome: "Família Empresária", descricao: "Regras para familiares na empresa, sucessão e acordos da família." }, // avaliada à parte, fora da aderência geral
 ];
 
-// Pesos por fase do negócio (eixo B). Os pesos da versão original (D0–D5)
-// foram mantidos na proporção e multiplicados por 0,75; D7 recebe 15% e D8, 10%.
+// Pesos por fase do negócio (eixo B). Partem dos pesos do questionário original
+// (D0–D5; "Riscos e Integridade" soma os antigos D4 e D5), mantidos na proporção
+// e multiplicados por 0,70. Controles Internos (D8) e Finanças (D7) têm 15% cada.
 const PESOS_ORIGINAIS: Record<string, Record<string, number>> = {
-  B1: { D0: 35, D1: 30, D2: 5,  D3: 15, D4: 10, D5: 5 },
-  B2: { D0: 20, D1: 22, D2: 18, D3: 20, D4: 12, D5: 8 },
-  B3: { D0: 12, D1: 20, D2: 28, D3: 18, D4: 14, D5: 8 },
+  B1: { D0: 35, D1: 30, D2: 5,  D3: 15, D4: 15 },
+  B2: { D0: 20, D1: 22, D2: 18, D3: 20, D4: 20 },
+  B3: { D0: 12, D1: 20, D2: 28, D3: 18, D4: 22 },
 };
 export function peso(fase: string, dim: string) {
-  if (dim === "D7") return 15;
-  if (dim === "D8") return 10;
+  if (dim === "D7" || dim === "D8") return 15;
   if (dim === "D6") return 15; // só como referência para ordenar prioridades
-  return PESOS_ORIGINAIS[fase][dim] * 0.75;
+  return PESOS_ORIGINAIS[fase][dim] * 0.70;
 }
 
 export type Pergunta = {
@@ -100,23 +99,23 @@ export const PERGUNTAS: Pergunta[] = [
   { id: "D4.1", dim: "D4", titulo: "Gestão de riscos", exigivel: sempre,
     porque: "Riscos não mapeados aparecem como surpresa: autuações, ações judiciais e perdas.",
     servico: "Matriz de riscos e controles", base: "COSO ERM 2017; ISO 31000:2018" },
-  { id: "D4.2", dim: "D4", titulo: "Controles financeiros", exigivel: sempre,
+  { id: "D4.2", dim: "D8", titulo: "Controles financeiros", exigivel: sempre,
     porque: "Quando a mesma pessoa compra, aprova e paga, erros e fraudes passam sem ser vistos.",
     servico: "Controles internos financeiros", base: "COSO 2013, princípio 10; IIA Três Linhas" },
-  { id: "D4.3", dim: "D4", titulo: "Confiabilidade dos números", exigivel: sempre,
+  { id: "D4.3", dim: "D7", titulo: "Confiabilidade dos números", exigivel: sempre,
     porque: "Números pouco confiáveis comprometem crédito, negociação com bancos e qualquer decisão.",
     servico: "Fechamento e revisão contábil", base: "COSO 2013, princípios 13 e 16" },
-  { id: "D4.4", dim: "D4", titulo: "Tecnologia e dados pessoais", exigivel: sempre,
+  { id: "D4.4", dim: "D8", titulo: "Tecnologia e dados pessoais", exigivel: sempre,
     porque: "Dados sem proteção podem ser perdidos ou vazados, com sanções previstas na LGPD.",
     servico: "Controles de TI e adequação à LGPD", base: "COSO 2013, princípio 11; Lei 13.709/2018 (LGPD)" },
 
-  { id: "D5.1", dim: "D5", titulo: "Código de conduta", exigivel: sempre,
+  { id: "D5.1", dim: "D4", titulo: "Código de conduta", exigivel: sempre,
     porque: "Sem regras de conduta escritas, cada um aplica a sua, e a empresa responde por todas.",
     servico: "Código de conduta", base: "IBGC 6ª ed., cap. 5; Decreto 11.129/2022, art. 57" },
-  { id: "D5.2", dim: "D5", titulo: "Canal de relato", exigivel: sempre,
+  { id: "D5.2", dim: "D4", titulo: "Canal de relato", exigivel: sempre,
     porque: "Sem canal seguro, problemas graves chegam tarde, ou não chegam.",
     servico: "Canal de denúncias", base: "IBGC 6ª ed., cap. 5; Decreto 11.129/2022, art. 57" },
-  { id: "D5.3", dim: "D5", titulo: "Conflitos de interesse", exigivel: sempre,
+  { id: "D5.3", dim: "D4", titulo: "Conflitos de interesse", exigivel: sempre,
     porque: "Transações com partes ligadas sem regra corroem a confiança entre sócios e geram risco fiscal.",
     servico: "Política de partes relacionadas", base: "IBGC 6ª ed., cap. 5 (Conflito de interesses)" },
 
@@ -172,7 +171,7 @@ export function estagio(idx: number) {
   return { nome: "Sólido", faixa: "80–100% (declarado)", leitura: "As respostas indicam governança avançada. Por ser autodeclaração, o estágio Avançado depende de verificação independente das práticas." };
 }
 
-const ORDEM_DIM = ["D1", "D7", "D8", "D4", "D0", "D3", "D2", "D5", "D6"]; // desempate
+const ORDEM_DIM = ["D1", "D7", "D8", "D4", "D0", "D3", "D2", "D6"]; // desempate
 
 export function perguntasDoPerfil(p: Perfil) {
   return PERGUNTAS.filter((q) => (q.dim === "D6" ? familiar(p) && q.exigivel(p) : q.exigivel(p)));
@@ -209,7 +208,7 @@ export function calcular(perfil: Perfil, respostas: Record<string, string>) {
     .map((q) => q.titulo);
 
   const dimensoesCliente = DIMENSOES.filter((d) => indices[d.id] !== null)
-    .map((d) => ({ nome: d.nome, indice: indices[d.id], separada: d.id === "D6" }));
+    .map((d) => ({ nome: d.nome, descricao: d.descricao, indice: indices[d.id], separada: d.id === "D6" }));
 
   const resultadoCliente = {
     versao: VERSAO,
