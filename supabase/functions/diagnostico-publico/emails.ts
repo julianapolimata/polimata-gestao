@@ -6,6 +6,25 @@ const RESPONDER_PARA = "contato@polimatagrc.com.br";
 const WHATSAPP = "https://wa.me/5519997793378";
 const AREA_RESTRITA = "https://polimatagrc.com.br/diagnostico/admin/";
 
+// Moldura com a identidade visual da Polímata (logo, cores e fontes do site).
+// Muitos leitores de e-mail não carregam fontes externas: Montserrat/Raleway com Arial de reserva.
+const FONTE = "'Montserrat',Arial,Helvetica,sans-serif";
+const TITULO = "'Raleway','Montserrat',Arial,Helvetica,sans-serif";
+function moldura(conteudo: string) {
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Raleway:wght@500;600&display=swap" rel="stylesheet"></head>
+  <body style="margin:0;background:#F7F3EE;font-family:${FONTE};color:#1A1A1A;font-size:15px;line-height:1.55">
+  <div style="max-width:600px;margin:0 auto;padding:24px 16px">
+    <div style="padding:8px 0 18px;border-bottom:2px solid #C8895C;margin-bottom:22px">
+      <a href="https://polimatagrc.com.br"><img src="https://polimatagrc.com.br/polimata-logo-horizontal.png" width="180" alt="Polímata Consultoria em GRC" style="display:block;border:0;width:180px;height:auto"></a>
+    </div>
+    ${conteudo}
+    <div style="border-top:1px solid #E3DDD4;margin-top:28px;padding-top:14px;font-size:12px;color:#5A5A5A">
+      Polímata Consultoria em GRC · <a href="https://polimatagrc.com.br" style="color:#A66F44">polimatagrc.com.br</a> · <a href="https://polimatagrc.com.br/diagnostico/privacidade.html" style="color:#A66F44">Aviso de privacidade</a>
+    </div>
+  </div></body></html>`;
+}
+
 const esc = (t: unknown) =>
   String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
@@ -44,26 +63,24 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     `<li style="margin-bottom:10px"><strong>${esc(p.titulo)}</strong> <span style="color:#5A5A5A">· ${esc(p.dimensao)}</span><br><span style="color:#15365A">${esc(p.porque)}</span></li>`).join("");
   const temFamilia = res.dimensoes.some((d: any) => d.separada);
 
-  const html = `<!doctype html><html><body style="margin:0;background:#F7F3EE;font-family:Arial,Helvetica,sans-serif;color:#1A1A1A">
-  <div style="max-width:600px;margin:0 auto;padding:24px 16px">
-    <p style="font-size:12px;letter-spacing:2px;color:#A66F44;font-weight:bold;margin:0 0 6px">POLÍMATA CONSULTORIA EM GRC</p>
-    <h1 style="font-size:22px;color:#0A2540;margin:0 0 16px">Resultado do autodiagnóstico de governança</h1>
+  const html = moldura(`
+    <h1 style="font-family:${TITULO};font-weight:500;font-size:24px;color:#0A2540;margin:0 0 16px">Resultado do autodiagnóstico de governança</h1>
     <p>Olá, ${esc(nome)}! Agradecemos por responder o diagnóstico da <strong>${esc(perfil.empresa)}</strong>. Este é o resultado:</p>
     <div style="background:#0A2540;color:#fff;border-radius:12px;padding:18px;margin:16px 0">
-      <div style="font-size:30px;font-weight:bold;color:#C8895C;line-height:1">${Number(res.indice)}%</div>
+      <div style="font-family:${TITULO};font-size:34px;font-weight:600;color:#C8895C;line-height:1">${Number(res.indice)}%</div>
       <div style="font-size:12px;color:#D9E2EC;margin:2px 0 12px">de aderência às práticas de governança</div>
       <div style="font-size:11px;letter-spacing:1px;color:#C8895C;font-weight:bold">ESTÁGIO</div>
-      <div style="font-size:22px;font-weight:bold;margin:2px 0 4px">${esc(res.estagio.nome)}</div>
+      <div style="font-family:${TITULO};font-size:24px;font-weight:600;margin:2px 0 4px">${esc(res.estagio.nome)}</div>
       <div style="color:#D9E2EC;font-size:14px">${esc(res.estagio.leitura)}</div>
     </div>
     <p style="font-size:12px;color:#5A5A5A">Estágios: Embrionário (0–19%) · Inicial (20–39%) · Básico (40–59%) · Sólido (60–79%) · Avançado. O estágio Avançado só é atribuído após verificação independente das práticas, por isso não aparece em uma autoavaliação. Estágios baseados no IBGC, com faixas definidas pela Polímata.</p>
     ${res.opacidade ? `<p style="background:#FBF4EE;border-left:4px solid #C8895C;padding:10px 12px">Muitas respostas foram "Não sei". A falta de visibilidade sobre as próprias práticas já é, em si, um achado de governança.</p>` : ""}
-    <h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
+    <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
     <table role="presentation" style="width:100%;border-collapse:collapse">${barras}</table>
     ${temFamilia ? `<p style="font-size:12px;color:#5A5A5A">* Família Empresária é avaliada à parte e não entra na aderência geral.</p>` : ""}
-    <h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">O que priorizar</h2>
+    <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">O que priorizar</h2>
     <ol style="padding-left:20px;margin:0">${prioridades || "<li>Nenhuma prática abaixo do esperado para o momento da empresa, conforme declarado.</li>"}</ol>
-    ${(res.ajuda || []).length ? `<h2 style="font-size:17px;color:#0A2540;margin:22px 0 8px">Como a Polímata pode ajudar</h2>` + res.ajuda.map((a: any) => `
+    ${(res.ajuda || []).length ? `<h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">Como a Polímata pode ajudar</h2>` + res.ajuda.map((a: any) => `
     <div style="background:#fff;border:1px solid #E3DDD4;border-left:4px solid #C8895C;border-radius:8px;padding:14px;margin:0 0 10px">
       <strong style="color:#0A2540">${esc(a.nome)}</strong>
       <div style="font-size:14px;margin:4px 0 6px">${esc(a.descricao)}</div>
@@ -76,8 +93,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
       <p style="font-size:13px;color:#5A5A5A;margin:14px 0 0">Ou responda este e-mail.</p>
     </div>
     <p style="font-size:12px;color:#5A5A5A">Este diagnóstico é um ponto de partida, não um laudo: o resultado se baseia apenas nas respostas informadas e serve para orientar a conversa sobre governança, não para atestar a situação da empresa.</p>
-    <p style="font-size:12px;color:#5A5A5A">Polímata Consultoria em GRC · <a href="https://polimatagrc.com.br/diagnostico/privacidade.html" style="color:#A66F44">Aviso de privacidade</a></p>
-  </div></body></html>`;
+  `);
 
   const texto = [
     `Olá, ${nome}! Resultado do autodiagnóstico de governança da ${perfil.empresa}:`,
@@ -98,10 +114,12 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
 // Aviso interno para a Polímata (sem respostas detalhadas: elas ficam na área restrita)
 export async function emailAvisoInterno(destinos: string[], perfil: Record<string, any>, rel: any) {
   if (!destinos.length) return false;
-  const html = `<p>Novo diagnóstico recebido.</p>
-    <p><strong>${esc(perfil.empresa)}</strong> · ${esc(perfil.cidade_uf)}<br>
-    Estágio: <strong>${esc(rel.nivel)}</strong> (aderência ${Number(rel.geral_pct)}%) · Alertas: ${Number(rel.alertas?.length ?? 0)}</p>
-    <p><a href="${AREA_RESTRITA}">Abrir a área restrita</a></p>`;
+  const html = moldura(`
+    <h1 style="font-family:${TITULO};font-weight:500;font-size:22px;color:#0A2540;margin:0 0 14px">Novo diagnóstico recebido</h1>
+    <p style="margin:0 0 6px"><strong style="color:#0A2540">${esc(perfil.empresa)}</strong> · ${esc(perfil.cidade_uf)}</p>
+    <p style="margin:0 0 20px">Estágio <strong>${esc(rel.nivel)}</strong> · aderência ${Number(rel.geral_pct)}% · ${Number(rel.alertas?.length ?? 0)} alerta(s)</p>
+    <p><a href="${AREA_RESTRITA}" style="background:#C8895C;color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold">Abrir a área restrita</a></p>
+  `);
   const texto = `Novo diagnóstico recebido: ${perfil.empresa} (${perfil.cidade_uf}). Estágio ${rel.nivel}, aderência ${rel.geral_pct}%, ${rel.alertas?.length ?? 0} alerta(s). Área restrita: ${AREA_RESTRITA}`;
   return enviar(destinos, `Novo diagnóstico: ${String(perfil.empresa)}`, html, texto);
 }

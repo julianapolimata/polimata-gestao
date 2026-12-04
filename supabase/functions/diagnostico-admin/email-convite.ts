@@ -3,6 +3,25 @@
 const REMETENTE = "Juliana · Polímata GRC <diagnostico@polimatagrc.com.br>";
 const RESPONDER_PARA = "contato@polimatagrc.com.br";
 
+// Moldura com a identidade visual da Polímata (logo, cores e fontes do site).
+// Muitos leitores de e-mail não carregam fontes externas: Montserrat/Raleway com Arial de reserva.
+const FONTE = "'Montserrat',Arial,Helvetica,sans-serif";
+const TITULO = "'Raleway','Montserrat',Arial,Helvetica,sans-serif";
+function moldura(conteudo: string) {
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Raleway:wght@500;600&display=swap" rel="stylesheet"></head>
+  <body style="margin:0;background:#F7F3EE;font-family:${FONTE};color:#1A1A1A;font-size:15px;line-height:1.55">
+  <div style="max-width:600px;margin:0 auto;padding:24px 16px">
+    <div style="padding:8px 0 18px;border-bottom:2px solid #C8895C;margin-bottom:22px">
+      <a href="https://polimatagrc.com.br"><img src="https://polimatagrc.com.br/polimata-logo-horizontal.png" width="180" alt="Polímata Consultoria em GRC" style="display:block;border:0;width:180px;height:auto"></a>
+    </div>
+    ${conteudo}
+    <div style="border-top:1px solid #E3DDD4;margin-top:28px;padding-top:14px;font-size:12px;color:#5A5A5A">
+      Polímata Consultoria em GRC · <a href="https://polimatagrc.com.br" style="color:#A66F44">polimatagrc.com.br</a> · <a href="https://polimatagrc.com.br/diagnostico/privacidade.html" style="color:#A66F44">Aviso de privacidade</a>
+    </div>
+  </div></body></html>`;
+}
+
 const esc = (t: unknown) =>
   String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
@@ -14,10 +33,8 @@ export async function emailConvite(d: { email: string; nome: string | null; empr
   const ola = primeiro ? `Olá, ${primeiro}!` : "Olá!";
   const validade = new Date(d.expira_em).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
-  const html = `<!doctype html><html><body style="margin:0;background:#F7F3EE;font-family:Arial,Helvetica,sans-serif;color:#1A1A1A">
-  <div style="max-width:600px;margin:0 auto;padding:24px 16px">
-    <p style="font-size:12px;letter-spacing:2px;color:#A66F44;font-weight:bold;margin:0 0 6px">POLÍMATA CONSULTORIA EM GRC</p>
-    <h1 style="font-size:22px;color:#0A2540;margin:0 0 16px">Diagnóstico de Governança</h1>
+  const html = moldura(`
+    <h1 style="font-family:${TITULO};font-weight:500;font-size:24px;color:#0A2540;margin:0 0 16px">Diagnóstico de Governança</h1>
     <p>${esc(ola)}</p>
     <p>Convidamos você a responder o <strong>Diagnóstico de Governança</strong> da Polímata: um retrato da governança da sua empresa, calibrado ao porte, ao momento do negócio e à composição societária.</p>
     <p>Leva cerca de 10 minutos. O resultado aparece na hora e você também o recebe por e-mail.</p>
@@ -26,8 +43,7 @@ export async function emailConvite(d: { email: string; nome: string | null; empr
     <p>Ficou com alguma dúvida? É só responder este e-mail.</p>
     <p style="margin-top:24px">Juliana<br><span style="color:#5A5A5A">Polímata Consultoria em GRC</span></p>
     <p style="font-size:12px;color:#5A5A5A;margin-top:24px">Se o botão não funcionar, copie este endereço no navegador:<br><span style="word-break:break-all">${esc(d.link)}</span></p>
-    <p style="font-size:12px;color:#5A5A5A"><a href="https://polimatagrc.com.br/diagnostico/privacidade.html" style="color:#A66F44">Aviso de privacidade</a></p>
-  </div></body></html>`;
+  `);
 
   const texto = [
     ola, "",
