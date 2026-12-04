@@ -118,7 +118,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     <table role="presentation" style="width:100%;border-collapse:collapse">${barras}</table>
     ${temFamilia ? `<p style="font-size:12px;color:#5A5A5A">* Família Empresária é analisada separadamente e não compõe o índice de aderência geral.</p>` : ""}
     <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">O que priorizar</h2>
-    <ol style="padding-left:20px;margin:0">${prioridades || "<li>De acordo com as respostas, todas as práticas esperadas para o momento da empresa estão atendidas.</li>"}</ol>
+    <ol style="padding-left:20px;margin:0">${prioridades || "<li>De acordo com as respostas, todas as práticas esperadas para o perfil da empresa estão atendidas.</li>"}</ol>
     ${(res.ajuda || []).length ? `<h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">Como a Polímata pode ajudar</h2>` + res.ajuda.map((a: any) => `
     <div style="background:#fff;border:1px solid #E3DDD4;border-left:4px solid #C8895C;border-radius:8px;padding:14px;margin:0 0 10px">
       <strong style="color:#0A2540">${esc(a.nome)}</strong>
