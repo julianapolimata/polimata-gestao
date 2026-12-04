@@ -3,20 +3,23 @@
 //
 // Base: questionário Polímata de autodiagnóstico (práticas IBGC para empresas
 // de capital fechado, adaptadas ao porte e ao momento da empresa), acrescido
-// de D4.4 (tecnologia e LGPD) e da dimensão D7 (finanças e caixa).
+// da dimensão D7 (finanças e caixa). Versão enxuta (v8): 16 práticas.
 
-export const VERSAO = "2026.12-v7";
+// Perguntas retiradas na v8: ignoradas se ainda chegarem de uma página antiga.
+export const RETIRADAS = new Set(["D0.1", "D1.1", "D2.3", "D3.3", "D8.2", "D4.4", "D5.2", "D5.4", "D4.3", "D7.5", "D7.2"]);
+
+export const VERSAO = "2026.12-v8";
 
 export type Perfil = { propriedade: "A1" | "A2" | "A3"; fase: "B1" | "B2" | "B3"; familia: "C0" | "C1" | "C2" | "C3" };
 
 export const DIMENSOES: { id: string; nome: string; descricao: string }[] = [
-  { id: "D0", nome: "Direcionamento Estratégico", descricao: "Propósito, plano estratégico e os indicadores usados para acompanhar o rumo da empresa." },
+  { id: "D0", nome: "Direcionamento Estratégico", descricao: "Plano estratégico e os indicadores usados para acompanhar o rumo da empresa." },
   { id: "D1", nome: "Sócios e Propriedade", descricao: "Regras da sociedade e separação entre o patrimônio dos sócios e o da empresa." },
   { id: "D2", nome: "Instâncias de Decisão", descricao: "Onde e como as decisões estratégicas são tomadas, registradas e acompanhadas." },
-  { id: "D3", nome: "Diretoria e Gestão", descricao: "Papéis, alçadas de aprovação e metas de quem conduz a empresa." },
+  { id: "D3", nome: "Diretoria e Gestão", descricao: "Papéis e alçadas de aprovação de quem conduz a empresa." },
   { id: "D8", nome: "Processos e Controles Internos", descricao: "Como as atividades são feitas e conferidas para evitar erros, perdas e desvios." },
-  { id: "D4", nome: "Riscos e Integridade", descricao: "Conhecimento dos riscos do negócio, regras de conduta, canal de denúncias, conflitos de interesse e gestão de fornecedores." },
-  { id: "D7", nome: "Finanças e Caixa", descricao: "Confiabilidade dos números, visibilidade do caixa, destino dos recursos, margem e orçamento." },
+  { id: "D4", nome: "Riscos e Integridade", descricao: "Conhecimento dos riscos do negócio, regras de conduta e conflitos de interesse." },
+  { id: "D7", nome: "Finanças e Caixa", descricao: "Visibilidade do caixa, margem, orçamento e dívidas." },
   { id: "D6", nome: "Família Empresária", descricao: "Regras para familiares na empresa, sucessão e acordos da família." }, // avaliada à parte, fora da aderência geral
 ];
 
@@ -70,9 +73,6 @@ const familiar = (p: Perfil) => p.familia !== "C0";
 const segundaGeracao = (p: Perfil) => p.familia === "C2" || p.familia === "C3";
 
 export const PERGUNTAS: Pergunta[] = [
-  { id: "D0.1", dim: "D0", titulo: "Propósito e valores", exigivel: sempre,
-    porque: "Sem propósito e valores claros, decisões difíceis ficam sem um critério comum.",
-    servico: "Propósito, valores e cultura", base: "IBGC 6ª ed., princípios; COSO 2013, princípio 1" },
   { id: "D0.2", dim: "D0", titulo: "Planejamento estratégico", exigivel: sempre,
     porque: "Sem plano, a empresa reage ao mercado em vez de conduzir o próprio crescimento.",
     servico: "Planejamento estratégico", base: "IBGC 6ª ed., cap. 3; COSO 2013, princípio 6" },
@@ -80,9 +80,6 @@ export const PERGUNTAS: Pergunta[] = [
     porque: "Decidir pelo saldo bancário esconde problemas de margem e de caixa até que seja tarde.",
     servico: "DRE gerencial e painel de indicadores", base: "COSO 2013, princípios 13 e 14" },
 
-  { id: "D1.1", dim: "D1", titulo: "Contrato social", exigivel: sempre,
-    porque: "Um contrato social genérico não define quem decide o quê, justamente quando há divergência.",
-    servico: "Revisão societária", base: "IBGC 6ª ed., cap. 1 (Sócios)" },
   { id: "D1.2", dim: "D1", titulo: "Acordo de sócios", exigivel: maisDeUmSocio,
     porque: "Sem acordo de sócios, saídas, conflitos e sucessões se tornam disputas sem regras definidas.",
     servico: "Acordo de sócios", base: "IBGC 6ª ed., cap. 1 (Sócios)" },
@@ -96,9 +93,6 @@ export const PERGUNTAS: Pergunta[] = [
   { id: "D2.2", dim: "D2", titulo: "Conselho consultivo ou de administração", exigivel: foraDaFaseInicial,
     porque: "Sem visão externa, os sócios decidem sozinhos questões que já exigem um olhar de fora.",
     servico: "Estruturação de conselho consultivo", base: "IBGC 6ª ed., cap. 2 (Conselho)" },
-  { id: "D2.3", dim: "D2", titulo: "Avaliação da gestão", exigivel: foraDaFaseInicial,
-    porque: "Sem critérios definidos, a gestão desconhece o que se espera dela, e os sócios não têm parâmetros para avaliá-la.",
-    servico: "Avaliação da diretoria e do conselho", base: "IBGC 6ª ed., caps. 2 e 3" },
 
   { id: "D3.1", dim: "D3", titulo: "Papéis e responsabilidades", exigivel: sempre,
     porque: "Funções pouco claras geram retrabalho, lacunas e dependência de poucas pessoas.",
@@ -106,16 +100,10 @@ export const PERGUNTAS: Pergunta[] = [
   { id: "D3.2", dim: "D3", titulo: "Alçadas de aprovação", exigivel: sempre,
     porque: "Sem limites claros de aprovação, ou tudo depende dos sócios, ou qualquer pessoa pode assumir compromissos em nome da empresa.",
     servico: "Política de alçadas", base: "COSO 2013, princípio 10 (autorização)" },
-  { id: "D3.3", dim: "D3", titulo: "Metas e desempenho dos gestores", exigivel: sempre,
-    porque: "Sem metas, o desempenho depende do esforço individual, não de direção.",
-    servico: "Metas e avaliação de desempenho", base: "IBGC 6ª ed., cap. 3; COSO 2013, princípio 5" },
 
   { id: "D8.1", dim: "D8", titulo: "Processos documentados", exigivel: sempre,
     porque: "Processos conhecidos apenas por quem os executa se perdem com a saída dessas pessoas e se repetem com erros.",
     servico: "Mapeamento de processos e POPs", base: "COSO 2013, princípio 12; IIA Três Linhas" },
-  { id: "D8.2", dim: "D8", titulo: "Controles nas áreas críticas", exigivel: sempre,
-    porque: "Sem controles definidos nas áreas críticas, erros e desvios só aparecem quando já se converteram em prejuízo.",
-    servico: "Matriz de riscos e controles e desenho dos controles", base: "COSO 2013, princípios 10 e 12" },
 
   { id: "D4.1", dim: "D4", titulo: "Gestão de riscos", exigivel: sempre,
     porque: "Riscos não mapeados aparecem como surpresa: autuações, ações judiciais e perdas.",
@@ -123,35 +111,17 @@ export const PERGUNTAS: Pergunta[] = [
   { id: "D4.2", dim: "D8", titulo: "Controles financeiros", exigivel: sempre,
     porque: "Quando a mesma pessoa compra, aprova e paga, erros e fraudes passam sem ser vistos.",
     servico: "Controles internos financeiros", base: "COSO 2013, princípio 10; IIA Três Linhas" },
-  { id: "D4.3", dim: "D7", titulo: "Confiabilidade dos números", exigivel: sempre,
-    porque: "Números pouco confiáveis comprometem crédito, negociação com bancos e qualquer decisão.",
-    servico: "Fechamento e revisão contábil", base: "COSO 2013, princípios 13 e 16" },
-  { id: "D4.4", dim: "D8", titulo: "Tecnologia e dados pessoais", exigivel: sempre,
-    porque: "Dados sem proteção podem ser perdidos ou vazados, com sanções previstas na LGPD.",
-    servico: "Controles de TI e adequação à LGPD", base: "COSO 2013, princípio 11; Lei 13.709/2018 (LGPD)" },
 
   { id: "D5.1", dim: "D4", titulo: "Código de conduta", exigivel: sempre,
     porque: "Sem regras de conduta escritas, cada pessoa adota o próprio critério, e a empresa responde por todos.",
     servico: "Código de conduta", base: "IBGC 6ª ed., cap. 5; Decreto 11.129/2022, art. 57" },
-  { id: "D5.2", dim: "D4", titulo: "Canal de denúncias", exigivel: sempre,
-    porque: "Sem canal seguro, problemas graves chegam tarde, ou não chegam.",
-    servico: "Canal de denúncias", base: "IBGC 6ª ed., cap. 5; Decreto 11.129/2022, art. 57" },
   { id: "D5.3", dim: "D4", titulo: "Conflitos de interesse", exigivel: sempre,
     porque: "Transações com partes relacionadas sem regra corroem a confiança entre sócios e geram risco fiscal.",
     servico: "Política de partes relacionadas", base: "IBGC 6ª ed., cap. 5 (Conflito de interesses)" },
-  { id: "D5.4", dim: "D4", titulo: "Gestão de fornecedores", exigivel: sempre,
-    porque: "Sem critérios para escolher e acompanhar fornecedores, a empresa herda os problemas deles: falhas de entrega, fraudes e passivos trabalhistas, fiscais e de corrupção.",
-    servico: "Gestão de fornecedores e terceiros (due diligence)", base: "Decreto 11.129/2022, art. 57, XIII; COSO 2013, princípio 7; ISO 37001" },
 
   { id: "D7.1", dim: "D7", titulo: "Visibilidade do caixa", exigivel: sempre,
     porque: "Sem visibilidade do caixa, a empresa só percebe a falta de recursos quando ela já se instalou.",
     servico: "Fluxo de caixa projetado", base: "COSO 2013, princípio 13; CPC 03" },
-  { id: "D7.5", dim: "D7", titulo: "Destino dos recursos", exigivel: sempre,
-    porque: "Sem visibilidade sobre o destino dos recursos, a empresa pode faturar bem e, ainda assim, não gerar caixa.",
-    servico: "Gestão de caixa e classificação de despesas", base: "CPC 03 (Demonstração dos Fluxos de Caixa); COSO 2013, princípio 13" },
-  { id: "D7.2", dim: "D7", titulo: "Recebimentos e inadimplência", exigivel: sempre,
-    porque: "Recebimentos sem rotina se convertem em capital parado e inadimplência crescente.",
-    servico: "Gestão de crédito e cobrança", base: "COSO 2013, princípio 10" },
   { id: "D7.3", dim: "D7", titulo: "Margem e formação de preço", exigivel: sempre,
     porque: "Sem margem conhecida, a empresa pode vender mais e lucrar menos.",
     servico: "Formação de preço e análise de margem", base: "COSO 2013, princípio 13" },
@@ -175,14 +145,10 @@ export const VALORES_VALIDOS = new Set(["0", "1", "2", "3", "4", "ns"]);
 // Perguntas-sentinela: alerta interno, seja qual for a média.
 const SENTINELAS: { pergunta: string; dispara: (v: string) => boolean; alerta: string }[] = [
   { pergunta: "D1.3", dispara: (v) => v === "0" || v === "1" || v === "ns", alerta: "Patrimônio dos sócios e da empresa misturado: risco de confusão patrimonial (CC art. 50)." },
-  { pergunta: "D8.2", dispara: (v) => v === "0" || v === "ns", alerta: "Áreas críticas sem controles definidos: a empresa depende só da confiança nas pessoas." },
   { pergunta: "D4.2", dispara: (v) => v === "0" || v === "ns", alerta: "A mesma pessoa compra, aprova, paga e concilia: risco alto de erro e fraude." },
-  { pergunta: "D4.3", dispara: (v) => v === "0" || v === "ns", alerta: "Contabilidade só para o fisco: nenhuma base confiável para decidir." },
   { pergunta: "D5.3", dispara: (v) => v === "0" || v === "1" || v === "ns", alerta: "Conflitos de interesse sem regra: risco de distribuição disfarçada de lucros e de conflito entre sócios." },
   { pergunta: "D3.2", dispara: (v) => v === "0", alerta: "Sem alçadas: qualquer pessoa compra, contrata ou paga." },
   { pergunta: "D7.1", dispara: (v) => v === "0" || v === "ns", alerta: "Nenhuma projeção de caixa: decisões financeiras no escuro." },
-  { pergunta: "D7.5", dispara: (v) => v === "0" || v === "ns", alerta: "Destino dos recursos desconhecido: o dinheiro sai sem registro de para onde foi." },
-  { pergunta: "D4.4", dispara: (v) => v === "0" || v === "ns", alerta: "Dados sem cópia de segurança: risco de perda de informação e de incidente LGPD." },
   { pergunta: "D6.2", dispara: (v) => v === "0" || v === "ns", alerta: "Sucessão nunca tratada em empresa familiar: risco de continuidade." },
 ];
 

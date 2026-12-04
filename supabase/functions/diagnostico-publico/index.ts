@@ -5,7 +5,7 @@
 // Acessa o banco por conexão direta; o schema "diagnostico" não é exposto na API.
 
 import postgres from "npm:postgres@3.4.5";
-import { calcular, perguntasDoPerfil, VALORES_VALIDOS, VERSAO, type Perfil } from "./regras.ts";
+import { calcular, perguntasDoPerfil, RETIRADAS, VALORES_VALIDOS, VERSAO, type Perfil } from "./regras.ts";
 import { emailAvisoInterno, emailResultado } from "./emails.ts";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 2, prepare: false });
@@ -143,7 +143,7 @@ function validarRespostas(r: any, perfil: Perfil) {
     out[q.id] = v;
   }
   // Só as perguntas que contam para o perfil; nada a mais
-  if (Object.keys(r).length !== esperadas.length) return null;
+  if (Object.keys(r).filter((k) => !RETIRADAS.has(k)).length !== esperadas.length) return null;
   return out;
 }
 
