@@ -5,7 +5,7 @@
 // de capital fechado, adaptadas ao porte e ao momento da empresa), acrescido
 // de D4.4 (tecnologia e LGPD) e da dimensão D7 (finanças e caixa).
 
-export const VERSAO = "2026.12-v3";
+export const VERSAO = "2026.12-v4";
 
 export type Perfil = { propriedade: "A1" | "A2" | "A3"; fase: "B1" | "B2" | "B3"; familia: "C0" | "C1" | "C2" | "C3" };
 
@@ -14,6 +14,7 @@ export const DIMENSOES: { id: string; nome: string }[] = [
   { id: "D1", nome: "Sócios e Propriedade" },
   { id: "D2", nome: "Instâncias de Decisão" },
   { id: "D3", nome: "Diretoria e Gestão" },
+  { id: "D8", nome: "Processos e Controles Internos" },
   { id: "D4", nome: "Riscos e Controles" },
   { id: "D5", nome: "Conduta e Conflitos" },
   { id: "D7", nome: "Finanças e Caixa" },
@@ -21,7 +22,7 @@ export const DIMENSOES: { id: string; nome: string }[] = [
 ];
 
 // Pesos por fase do negócio (eixo B). Os pesos da versão original (D0–D5)
-// foram mantidos na proporção e multiplicados por 0,85; D7 recebe 15%.
+// foram mantidos na proporção e multiplicados por 0,75; D7 recebe 15% e D8, 10%.
 const PESOS_ORIGINAIS: Record<string, Record<string, number>> = {
   B1: { D0: 35, D1: 30, D2: 5,  D3: 15, D4: 10, D5: 5 },
   B2: { D0: 20, D1: 22, D2: 18, D3: 20, D4: 12, D5: 8 },
@@ -29,8 +30,9 @@ const PESOS_ORIGINAIS: Record<string, Record<string, number>> = {
 };
 export function peso(fase: string, dim: string) {
   if (dim === "D7") return 15;
+  if (dim === "D8") return 10;
   if (dim === "D6") return 15; // só como referência para ordenar prioridades
-  return PESOS_ORIGINAIS[fase][dim] * 0.85;
+  return PESOS_ORIGINAIS[fase][dim] * 0.75;
 }
 
 export type Pergunta = {
@@ -88,6 +90,13 @@ export const PERGUNTAS: Pergunta[] = [
     porque: "Sem metas, o desempenho depende do esforço individual, não de direção.",
     servico: "Metas e avaliação de desempenho", base: "IBGC 6ª ed., cap. 3; COSO 2013, princípio 5" },
 
+  { id: "D8.1", dim: "D8", titulo: "Processos documentados", exigivel: sempre,
+    porque: "Processos que só existem na cabeça de quem executa se perdem com uma saída e se repetem com erros.",
+    servico: "Mapeamento de processos e POPs", base: "COSO 2013, princípio 12; IIA Três Linhas" },
+  { id: "D8.2", dim: "D8", titulo: "Controles nas áreas críticas", exigivel: sempre,
+    porque: "Sem controles definidos nas áreas críticas, erros e desvios só aparecem quando já viraram prejuízo.",
+    servico: "Matriz de riscos e controles e desenho dos controles", base: "COSO 2013, princípios 10 e 12" },
+
   { id: "D4.1", dim: "D4", titulo: "Gestão de riscos", exigivel: sempre,
     porque: "Riscos não mapeados aparecem como surpresa: autuações, ações judiciais e perdas.",
     servico: "Matriz de riscos e controles", base: "COSO ERM 2017; ISO 31000:2018" },
@@ -143,6 +152,7 @@ export const VALORES_VALIDOS = new Set(["0", "1", "2", "3", "4", "ns"]);
 // Perguntas-sentinela: alerta interno, seja qual for a média.
 const SENTINELAS: { pergunta: string; dispara: (v: string) => boolean; alerta: string }[] = [
   { pergunta: "D1.3", dispara: (v) => v === "0" || v === "1" || v === "ns", alerta: "Patrimônio dos sócios e da empresa misturado: risco de confusão patrimonial (CC art. 50)." },
+  { pergunta: "D8.2", dispara: (v) => v === "0" || v === "ns", alerta: "Áreas críticas sem controles definidos: a empresa depende só da confiança nas pessoas." },
   { pergunta: "D4.2", dispara: (v) => v === "0" || v === "ns", alerta: "A mesma pessoa compra, aprova, paga e concilia: risco alto de erro e fraude." },
   { pergunta: "D4.3", dispara: (v) => v === "0" || v === "ns", alerta: "Contabilidade só para o fisco: nenhuma base confiável para decidir." },
   { pergunta: "D5.3", dispara: (v) => v === "0" || v === "1" || v === "ns", alerta: "Conflitos de interesse sem regra: risco de distribuição disfarçada de lucros e de conflito entre sócios." },
@@ -162,7 +172,7 @@ export function estagio(idx: number) {
   return { nome: "Sólido", faixa: "80–100 (declarado)", leitura: "As respostas indicam governança avançada. Por ser autodeclaração, o estágio Avançado depende de verificação independente das práticas." };
 }
 
-const ORDEM_DIM = ["D1", "D7", "D4", "D0", "D3", "D2", "D5", "D6"]; // desempate
+const ORDEM_DIM = ["D1", "D7", "D8", "D4", "D0", "D3", "D2", "D5", "D6"]; // desempate
 
 export function perguntasDoPerfil(p: Perfil) {
   return PERGUNTAS.filter((q) => (q.dim === "D6" ? familiar(p) && q.exigivel(p) : q.exigivel(p)));
