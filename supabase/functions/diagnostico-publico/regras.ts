@@ -5,7 +5,7 @@
 // de capital fechado, adaptadas ao porte e ao momento da empresa), acrescido
 // de D4.4 (tecnologia e LGPD) e da dimensão D7 (finanças e caixa).
 
-export const VERSAO = "2026.12-v2";
+export const VERSAO = "2026.12-v3";
 
 export type Perfil = { propriedade: "A1" | "A2" | "A3"; fase: "B1" | "B2" | "B3"; familia: "C0" | "C1" | "C2" | "C3" };
 
@@ -114,6 +114,9 @@ export const PERGUNTAS: Pergunta[] = [
   { id: "D7.1", dim: "D7", titulo: "Visibilidade do caixa", exigivel: sempre,
     porque: "Sem visibilidade do caixa, a empresa só descobre o aperto quando ele já chegou.",
     servico: "Fluxo de caixa projetado", base: "COSO 2013, princípio 13; CPC 03" },
+  { id: "D7.5", dim: "D7", titulo: "Destino dos recursos", exigivel: sempre,
+    porque: "Sem saber para onde vai o dinheiro, a empresa fatura bem e, ainda assim, não sobra caixa.",
+    servico: "Gestão de caixa e classificação de despesas", base: "CPC 03 (Demonstração dos Fluxos de Caixa); COSO 2013, princípio 13" },
   { id: "D7.2", dim: "D7", titulo: "Recebimentos e inadimplência", exigivel: sempre,
     porque: "Recebimentos sem rotina viram dinheiro parado e inadimplência crescente.",
     servico: "Gestão de crédito e cobrança", base: "COSO 2013, princípio 10" },
@@ -145,6 +148,7 @@ const SENTINELAS: { pergunta: string; dispara: (v: string) => boolean; alerta: s
   { pergunta: "D5.3", dispara: (v) => v === "0" || v === "1" || v === "ns", alerta: "Conflitos de interesse sem regra: risco de distribuição disfarçada de lucros e de conflito entre sócios." },
   { pergunta: "D3.2", dispara: (v) => v === "0", alerta: "Sem alçadas: qualquer pessoa compra, contrata ou paga." },
   { pergunta: "D7.1", dispara: (v) => v === "0" || v === "ns", alerta: "Nenhuma projeção de caixa: decisões financeiras no escuro." },
+  { pergunta: "D7.5", dispara: (v) => v === "0" || v === "ns", alerta: "Destino dos recursos desconhecido: o dinheiro sai sem registro de para onde foi." },
   { pergunta: "D4.4", dispara: (v) => v === "0" || v === "ns", alerta: "Dados sem cópia de segurança: risco de perda de informação e de incidente LGPD." },
   { pergunta: "D6.2", dispara: (v) => v === "0" || v === "ns", alerta: "Sucessão nunca tratada em empresa familiar: risco de continuidade." },
 ];
