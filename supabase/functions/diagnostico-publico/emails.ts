@@ -50,6 +50,21 @@ async function enviar(para: string[], assunto: string, html: string, texto: stri
   }
 }
 
+// Régua de estágios, igual à da tela: o estágio atual em destaque
+const ESTAGIOS: [string, string][] = [["Embrionário", "0–19%"], ["Inicial", "20–39%"], ["Básico", "40–59%"], ["Sólido", "60–79%"], ["Avançado", "com verificação"]];
+function regua(atual: string) {
+  const celulas = ESTAGIOS.map(([n, f]) => {
+    const on = n === atual, bloq = n === "Avançado";
+    const estilo = on ? "background:#C8895C;color:#fff;border:1px solid #C8895C"
+      : bloq ? "background:#F7F3EE;color:#8A8A8A;border:1px dashed #D5CCBF"
+      : "background:#fff;color:#0A2540;border:1px solid #E3DDD4";
+    return `<td style="width:20%;padding:0 2px"><div style="${estilo};border-radius:8px;padding:8px 1px;text-align:center;font-size:10px;line-height:1.3"><strong style="display:block;font-size:11px;letter-spacing:-0.3px">${n}</strong>${f}</div></td>`;
+  }).join("");
+  return `<table role="presentation" style="width:100%;border-collapse:collapse;table-layout:fixed;margin:4px 0 8px"><tr>${celulas}</tr></table>
+    <p style="font-size:12px;color:#5A5A5A;margin:0 0 4px">O estágio Avançado só é atribuído após verificação independente das práticas, por isso não aparece em uma autoavaliação.</p>
+    <p style="font-size:11px;color:#8A8A8A;margin:0 0 12px">Estágios baseados no IBGC, com faixas definidas pela Polímata.</p>`;
+}
+
 // Resultado para quem respondeu
 export async function emailResultado(perfil: Record<string, any>, res: any) {
   const nome = String(perfil.nome ?? "").trim().split(/\s+/)[0];
@@ -84,7 +99,7 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
       <div style="font-family:${TITULO};font-size:24px;font-weight:600;margin:2px 0 4px">${esc(res.estagio.nome)}</div>
       <div style="color:#D9E2EC;font-size:14px">${esc(res.estagio.leitura)}</div>
     </div>
-    <p style="font-size:12px;color:#5A5A5A">Estágios: Embrionário (0–19%) · Inicial (20–39%) · Básico (40–59%) · Sólido (60–79%) · Avançado. O estágio Avançado só é atribuído após verificação independente das práticas, por isso não aparece em uma autoavaliação. Estágios baseados no IBGC, com faixas definidas pela Polímata.</p>
+    ${regua(res.estagio.nome)}
     ${res.opacidade ? `<p style="background:#FBF4EE;border-left:4px solid #C8895C;padding:10px 12px">Muitas respostas foram "Não sei". A falta de visibilidade sobre as próprias práticas já é, em si, um achado de governança.</p>` : ""}
     <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
     ${imgRadar}
