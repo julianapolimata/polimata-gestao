@@ -13,7 +13,7 @@ export const DIMENSOES: { id: string; nome: string; descricao: string }[] = [
   { id: "D0", nome: "Direcionamento Estratégico", descricao: "Propósito, plano estratégico e os indicadores usados para acompanhar o rumo da empresa." },
   { id: "D1", nome: "Sócios e Propriedade", descricao: "Regras da sociedade e separação entre o patrimônio dos sócios e o da empresa." },
   { id: "D2", nome: "Instâncias de Decisão", descricao: "Onde e como as decisões estratégicas são tomadas, registradas e acompanhadas." },
-  { id: "D3", nome: "Diretoria e Gestão", descricao: "Papéis, limites de aprovação e metas de quem conduz a empresa." },
+  { id: "D3", nome: "Diretoria e Gestão", descricao: "Papéis, alçadas de aprovação e metas de quem conduz a empresa." },
   { id: "D8", nome: "Processos e Controles Internos", descricao: "Como as atividades são feitas e conferidas para evitar erros, perdas e desvios." },
   { id: "D4", nome: "Riscos e Integridade", descricao: "Conhecimento dos riscos do negócio, regras de conduta, canal de denúncias, conflitos de interesse e gestão de fornecedores." },
   { id: "D7", nome: "Finanças e Caixa", descricao: "Confiabilidade dos números, visibilidade do caixa, destino dos recursos, margem e orçamento." },
