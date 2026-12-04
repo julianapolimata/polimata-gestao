@@ -4,14 +4,15 @@ const REMETENTE = "Juliana · Polímata GRC <diagnostico@polimatagrc.com.br>";
 const RESPONDER_PARA = "contato@polimatagrc.com.br";
 
 // Moldura com a identidade visual da Polímata (logo, cores e fontes do site).
-// Muitos leitores de e-mail não carregam fontes externas: Montserrat/Raleway com Arial de reserva.
-const FONTE = "'Montserrat',Arial,Helvetica,sans-serif";
-const TITULO = "'Raleway','Montserrat',Arial,Helvetica,sans-serif";
+// Gmail e Outlook (Windows) não carregam fontes externas: nesses, entram as fontes do próprio
+// computador mais parecidas com Montserrat/Raleway (Century Gothic no Windows/Office, Avenir no Mac e iPhone).
+const FONTE = "'Montserrat','Century Gothic','Avenir Next',Avenir,'Segoe UI',Verdana,sans-serif";
+const TITULO = "'Raleway','Century Gothic','Avenir Next',Avenir,'Segoe UI',Verdana,sans-serif";
 function moldura(conteudo: string) {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Raleway:wght@500;600&display=swap" rel="stylesheet"></head>
   <body style="margin:0;background:#F7F3EE;font-family:${FONTE};color:#1A1A1A;font-size:15px;line-height:1.55">
-  <div style="max-width:600px;margin:0 auto;padding:24px 16px">
+  <div style="max-width:600px;margin:0 auto;padding:24px 16px;font-family:${FONTE};color:#1A1A1A;font-size:15px;line-height:1.55">
     <div style="padding:8px 0 18px;border-bottom:2px solid #C8895C;margin-bottom:22px">
       <a href="https://polimatagrc.com.br"><img src="https://polimatagrc.com.br/polimata-logo-horizontal.png" width="180" alt="Polímata Consultoria em GRC" style="display:block;border:0;width:180px;height:auto"></a>
     </div>
