@@ -50,19 +50,23 @@ async function enviar(para: string[], assunto: string, html: string, texto: stri
   }
 }
 
-// Régua de estágios, igual à da tela: o estágio atual em destaque
-const ESTAGIOS: [string, string][] = [["Embrionário", "0–19%"], ["Inicial", "20–39%"], ["Básico", "40–59%"], ["Sólido", "60–79%"], ["Avançado", "com verificação"]];
-function regua(atual: string) {
-  const celulas = ESTAGIOS.map(([n, f]) => {
-    const on = n === atual, bloq = n === "Avançado";
-    const estilo = on ? "background:#C8895C;color:#fff;border:1px solid #C8895C"
-      : bloq ? "background:#F7F3EE;color:#8A8A8A;border:1px dashed #D5CCBF"
-      : "background:#fff;color:#0A2540;border:1px solid #E3DDD4";
-    return `<td style="width:20%;padding:0 2px"><div style="${estilo};border-radius:8px;padding:8px 1px;text-align:center;font-size:10px;line-height:1.3"><strong style="display:block;font-size:11px;letter-spacing:-0.3px">${n}</strong>${f}</div></td>`;
+// Medidor fino: barra dividida nos 5 estágios, preenchida até a aderência, com o estágio atual em destaque.
+// Avançado fica tracejado (só com verificação independente).
+const ESTAGIOS: [string, number][] = [["Embrionário", 0], ["Inicial", 20], ["Básico", 40], ["Sólido", 60], ["Avançado", 80]];
+function medidor(indice: number, atual: string) {
+  const v = Math.max(0, Math.min(100, Number(indice) || 0));
+  const barras = ESTAGIOS.map(([n, ini], i) => {
+    const pad = `padding:0 ${i < 4 ? 3 : 0}px 0 0`;
+    if (n === "Avançado") return `<td style="width:20%;${pad}"><div style="height:6px;border:1px dashed #3A5675;border-radius:4px;box-sizing:border-box"></div></td>`;
+    const pct = Math.max(0, Math.min(100, ((v - ini) / 20) * 100));
+    return `<td style="width:20%;${pad}"><div style="height:6px;background:#1F4068;border-radius:4px;overflow:hidden"><div style="height:6px;width:${Math.round(pct)}%;background:#C8895C;border-radius:4px"></div></div></td>`;
   }).join("");
-  return `<table role="presentation" style="width:100%;border-collapse:collapse;table-layout:fixed;margin:4px 0 8px"><tr>${celulas}</tr></table>
-    <p style="font-size:12px;color:#5A5A5A;margin:0 0 4px">O estágio Avançado só é atribuído após verificação independente das práticas, por isso não aparece em uma autoavaliação.</p>
-    <p style="font-size:11px;color:#8A8A8A;margin:0 0 12px">Estágios baseados no IBGC, com faixas definidas pela Polímata.</p>`;
+  const rotulos = ESTAGIOS.map(([n, ini], i) => {
+    const on = n === atual;
+    const faixa = n === "Avançado" ? "verificado" : `${ini}–${ini + 19}%`;
+    return `<td style="width:20%;padding-top:5px;font-size:9px;line-height:1.3;letter-spacing:-0.2px;color:${on ? "#C8895C" : "#7F93A8"};${on ? "font-weight:bold;" : ""}">${n}<br><span style="font-weight:normal">${faixa}</span></td>`;
+  }).join("");
+  return `<table role="presentation" style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14px"><tr>${barras}</tr><tr>${rotulos}</tr></table>`;
 }
 
 // Resultado para quem respondeu
@@ -92,14 +96,21 @@ export async function emailResultado(perfil: Record<string, any>, res: any) {
     <p style="margin:0 0 12px">Olá, ${esc(nome)}!</p>
     <p style="margin:0 0 12px">Agradecemos por responder o diagnóstico da <strong>${esc(perfil.empresa)}</strong>.</p>
     <p style="margin:0 0 12px">Este é o resultado:</p>
-    <div style="background:#0A2540;color:#fff;border-radius:12px;padding:18px;margin:16px 0">
-      <div style="font-family:${TITULO};font-size:34px;font-weight:600;color:#C8895C;line-height:1">${Number(res.indice)}%</div>
-      <div style="font-size:12px;color:#D9E2EC;margin:2px 0 12px">de aderência às práticas de governança</div>
-      <div style="font-size:11px;letter-spacing:1px;color:#C8895C;font-weight:bold">ESTÁGIO</div>
-      <div style="font-family:${TITULO};font-size:24px;font-weight:600;margin:2px 0 4px">${esc(res.estagio.nome)}</div>
-      <div style="color:#D9E2EC;font-size:14px">${esc(res.estagio.leitura)}</div>
+    <div style="background:#0A2540;color:#fff;border-radius:12px;padding:16px 18px;margin:16px 0 6px">
+      <table role="presentation" style="width:100%;border-collapse:collapse"><tr>
+        <td style="vertical-align:bottom;padding-right:14px;white-space:nowrap">
+          <div style="font-family:${TITULO};font-size:34px;font-weight:600;color:#C8895C;line-height:1">${Number(res.indice)}%</div>
+          <div style="font-size:11px;color:#D9E2EC;margin-top:3px">de aderência</div>
+        </td>
+        <td style="vertical-align:bottom;border-left:1px solid #2C4A6E;padding-left:14px;width:100%">
+          <div style="font-size:10px;letter-spacing:1px;color:#C8895C;font-weight:bold">ESTÁGIO</div>
+          <div style="font-family:${TITULO};font-size:22px;font-weight:600;line-height:1.15">${esc(res.estagio.nome)}</div>
+        </td>
+      </tr></table>
+      <div style="color:#D9E2EC;font-size:13px;line-height:1.45;margin-top:10px">${esc(res.estagio.leitura)}</div>
+      ${medidor(res.indice, res.estagio.nome)}
     </div>
-    ${regua(res.estagio.nome)}
+    <p style="font-size:11px;color:#8A8A8A;margin:0 0 12px">Avançado só com verificação independente das práticas, por isso não aparece em autoavaliação. Estágios do IBGC, faixas da Polímata.</p>
     ${res.opacidade ? `<p style="background:#FBF4EE;border-left:4px solid #C8895C;padding:10px 12px">Muitas respostas foram "Não sei". A falta de visibilidade sobre as próprias práticas já é, em si, um achado de governança.</p>` : ""}
     <h2 style="font-family:${TITULO};font-weight:600;font-size:18px;color:#0A2540;margin:22px 0 8px">Retrato por dimensão</h2>
     ${imgRadar}
