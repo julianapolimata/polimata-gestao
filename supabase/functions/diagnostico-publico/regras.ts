@@ -5,7 +5,7 @@
 // de capital fechado, adaptadas ao porte e ao momento da empresa), acrescido
 // de D4.4 (tecnologia e LGPD) e da dimensão D7 (finanças e caixa).
 
-export const VERSAO = "2026.12-v6";
+export const VERSAO = "2026.12-v7";
 
 export type Perfil = { propriedade: "A1" | "A2" | "A3"; fase: "B1" | "B2" | "B3"; familia: "C0" | "C1" | "C2" | "C3" };
 
@@ -15,7 +15,7 @@ export const DIMENSOES: { id: string; nome: string; descricao: string }[] = [
   { id: "D2", nome: "Instâncias de Decisão", descricao: "Onde e como as decisões estratégicas são tomadas, registradas e acompanhadas." },
   { id: "D3", nome: "Diretoria e Gestão", descricao: "Papéis, limites de aprovação e metas de quem conduz a empresa." },
   { id: "D8", nome: "Processos e Controles Internos", descricao: "Como as atividades são feitas e conferidas para evitar erros, perdas e desvios." },
-  { id: "D4", nome: "Riscos e Integridade", descricao: "Conhecimento dos riscos do negócio, regras de conduta, canal de relato e cuidado com conflitos de interesse." },
+  { id: "D4", nome: "Riscos e Integridade", descricao: "Conhecimento dos riscos do negócio, regras de conduta, canal de denúncias, conflitos de interesse e gestão de fornecedores." },
   { id: "D7", nome: "Finanças e Caixa", descricao: "Confiabilidade dos números, visibilidade do caixa, destino dos recursos, margem e orçamento." },
   { id: "D6", nome: "Família Empresária", descricao: "Regras para familiares na empresa, sucessão e acordos da família." }, // avaliada à parte, fora da aderência geral
 ];
@@ -41,7 +41,7 @@ export const FRENTES: Record<string, { nome: string; descricao: string }> = {
   decisao:    { nome: "Instâncias de Decisão", descricao: "Organizamos os fóruns de decisão: reuniões de sócios e diretoria, regimentos e atas, conselho consultivo e avaliação da gestão." },
   estrategia: { nome: "Estratégia e Gestão", descricao: "Apoiamos na definição de propósito, plano estratégico, metas e papéis, com indicadores para acompanhar o rumo da empresa." },
   controles:  { nome: "Controles Internos", descricao: "Mapeamos processos, desenhamos e testamos controles e acompanhamos os planos de ação, para reduzir erros, perdas e desvios." },
-  riscos:     { nome: "Riscos, Compliance e Integridade", descricao: "Mapeamos os riscos do negócio e estruturamos código de conduta, canal de denúncias e regras para conflitos de interesse." },
+  riscos:     { nome: "Riscos, Compliance e Integridade", descricao: "Mapeamos os riscos do negócio e estruturamos código de conduta, canal de denúncias, regras para conflitos de interesse e critérios para escolher e acompanhar fornecedores." },
   financeira: { nome: "Gestão Financeira", descricao: "Organizamos números e caixa: DRE gerencial, fluxo de caixa, destino dos recursos e orçamento." },
 };
 const FRENTE_DA_PERGUNTA: Record<string, string> = {
@@ -50,7 +50,7 @@ const FRENTE_DA_PERGUNTA: Record<string, string> = {
   "D2.1": "decisao", "D2.2": "decisao", "D2.3": "decisao",
   "D3.1": "estrategia", "D3.2": "controles", "D3.3": "estrategia",
   "D8.1": "controles", "D8.2": "controles", "D4.2": "controles", "D4.4": "controles",
-  "D4.1": "riscos", "D5.1": "riscos", "D5.2": "riscos", "D5.3": "riscos",
+  "D4.1": "riscos", "D5.1": "riscos", "D5.2": "riscos", "D5.3": "riscos", "D5.4": "riscos",
   "D4.3": "financeira", "D7.1": "financeira", "D7.5": "financeira", "D7.2": "financeira", "D7.3": "financeira", "D7.4": "financeira",
   "D6.1": "societaria", "D6.2": "societaria", "D6.3": "societaria",
 };
@@ -76,7 +76,7 @@ export const PERGUNTAS: Pergunta[] = [
   { id: "D0.2", dim: "D0", titulo: "Planejamento estratégico", exigivel: sempre,
     porque: "Sem plano, a empresa reage ao mercado em vez de conduzir o próprio crescimento.",
     servico: "Planejamento estratégico", base: "IBGC 6ª ed., cap. 3; COSO 2013, princípio 6" },
-  { id: "D0.3", dim: "D0", titulo: "Informação para decidir", exigivel: sempre,
+  { id: "D0.3", dim: "D0", titulo: "Relatórios gerenciais e indicadores", exigivel: sempre,
     porque: "Decidir pelo saldo bancário esconde problemas de margem e de caixa até que seja tarde.",
     servico: "DRE gerencial e painel de indicadores", base: "COSO 2013, princípios 13 e 14" },
 
@@ -133,12 +133,15 @@ export const PERGUNTAS: Pergunta[] = [
   { id: "D5.1", dim: "D4", titulo: "Código de conduta", exigivel: sempre,
     porque: "Sem regras de conduta escritas, cada um aplica a sua, e a empresa responde por todas.",
     servico: "Código de conduta", base: "IBGC 6ª ed., cap. 5; Decreto 11.129/2022, art. 57" },
-  { id: "D5.2", dim: "D4", titulo: "Canal de relato", exigivel: sempre,
+  { id: "D5.2", dim: "D4", titulo: "Canal de denúncias", exigivel: sempre,
     porque: "Sem canal seguro, problemas graves chegam tarde, ou não chegam.",
     servico: "Canal de denúncias", base: "IBGC 6ª ed., cap. 5; Decreto 11.129/2022, art. 57" },
   { id: "D5.3", dim: "D4", titulo: "Conflitos de interesse", exigivel: sempre,
     porque: "Transações com partes ligadas sem regra corroem a confiança entre sócios e geram risco fiscal.",
     servico: "Política de partes relacionadas", base: "IBGC 6ª ed., cap. 5 (Conflito de interesses)" },
+  { id: "D5.4", dim: "D4", titulo: "Gestão de fornecedores", exigivel: sempre,
+    porque: "Sem critérios para escolher e acompanhar fornecedores, a empresa herda os problemas deles: falhas de entrega, fraudes e passivos trabalhistas, fiscais e de corrupção.",
+    servico: "Gestão de fornecedores e terceiros (due diligence)", base: "Decreto 11.129/2022, art. 57, XIII; COSO 2013, princípio 7; ISO 37001" },
 
   { id: "D7.1", dim: "D7", titulo: "Visibilidade do caixa", exigivel: sempre,
     porque: "Sem visibilidade do caixa, a empresa só descobre o aperto quando ele já chegou.",
