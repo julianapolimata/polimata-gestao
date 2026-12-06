@@ -87,7 +87,7 @@ const INVALIDO = { ok: false, erro: "convite_invalido" };
 
 // ---------- validação do perfil
 const ENUMS: Record<string, string[]> = {
-  cargo: ["socio", "diretor", "gestor", "outro"],
+  cargo: ["socio", "diretor", "gestor", "assessor", "outro"],
   segmento: ["industria", "comercio", "servicos", "agro", "saude", "tecnologia", "construcao", "outro"],
   funcionarios: ["ate9", "10a49", "50a99", "100a249", "250a499", "500mais"],
   cnpjs: ["1", "2a3", "4mais"],

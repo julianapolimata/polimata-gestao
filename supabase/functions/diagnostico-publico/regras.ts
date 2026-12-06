@@ -9,7 +9,7 @@
 // Perguntas retiradas na v8: ignoradas se ainda chegarem de uma página antiga.
 export const RETIRADAS = new Set(["D0.1", "D1.1", "D2.3", "D3.3", "D8.2", "D4.4", "D5.2", "D5.4", "D4.3", "D7.5", "D7.2"]);
 
-export const VERSAO = "2026.12-v9";
+export const VERSAO = "2026.12-v10";
 
 export type Perfil = { propriedade: "A1" | "A2" | "A3"; fase: "B1" | "B2" | "B3"; familia: "C0" | "C1" | "C2" | "C3" };
 
@@ -17,7 +17,7 @@ export const DIMENSOES: { id: string; nome: string; descricao: string }[] = [
   { id: "D0", nome: "Direcionamento Estratégico", descricao: "Plano estratégico e os indicadores usados para acompanhar o rumo da empresa." },
   { id: "D1", nome: "Sócios e Propriedade", descricao: "Regras da sociedade e separação entre o patrimônio dos sócios e o da empresa." },
   { id: "D2", nome: "Instâncias de Decisão", descricao: "Onde e como as decisões estratégicas são tomadas, registradas e acompanhadas." },
-  { id: "D3", nome: "Diretoria e Gestão", descricao: "Papéis e alçadas de aprovação de quem conduz a empresa." },
+  { id: "D3", nome: "Diretoria e Gestão", descricao: "Papéis, alçadas de aprovação e dependência de pessoas-chave." },
   { id: "D8", nome: "Processos e Controles Internos", descricao: "Como as atividades são feitas e conferidas para evitar erros, perdas e desvios." },
   { id: "D4", nome: "Riscos e Integridade", descricao: "Conhecimento dos riscos do negócio, regras de conduta e conflitos de interesse." },
   { id: "D7", nome: "Finanças e Caixa", descricao: "Visibilidade do caixa, margem, orçamento e dívidas." },
@@ -49,10 +49,10 @@ export const FRENTES: Record<string, { nome: string; descricao: string }> = {
   financeira: { nome: "Gestão Financeira", descricao: "Organizamos números e caixa: DRE gerencial, fluxo de caixa, destino dos recursos e orçamento." },
 };
 const FRENTE_DA_PERGUNTA: Record<string, string> = {
-  "D0.1": "estrategia", "D0.2": "estrategia", "D0.3": "financeira",
+  "D0.1": "estrategia", "D0.2": "estrategia", "D0.3": "estrategia",
   "D1.1": "societaria", "D1.2": "societaria", "D1.3": "societaria",
   "D2.1": "decisao", "D2.2": "decisao", "D2.3": "decisao",
-  "D3.1": "estrategia", "D3.2": "controles", "D3.3": "estrategia",
+  "D3.1": "estrategia", "D3.2": "controles", "D3.3": "estrategia", "D3.4": "estrategia",
   "D8.1": "controles", "D8.2": "controles", "D4.2": "controles", "D4.4": "controles",
   "D4.1": "riscos", "D5.1": "riscos", "D5.2": "riscos", "D5.3": "riscos", "D5.4": "riscos",
   "D4.3": "financeira", "D7.1": "financeira", "D7.5": "financeira", "D7.2": "financeira", "D7.3": "financeira", "D7.4": "financeira",
@@ -77,9 +77,9 @@ export const PERGUNTAS: Pergunta[] = [
   { id: "D0.2", dim: "D0", titulo: "Planejamento estratégico", exigivel: sempre,
     porque: "Sem plano, a empresa reage ao mercado em vez de conduzir o próprio crescimento.",
     servico: "Planejamento estratégico", base: "IBGC 6ª ed., cap. 3; COSO 2013, princípio 6" },
-  { id: "D0.3", dim: "D0", titulo: "Relatórios gerenciais e indicadores", exigivel: sempre,
-    porque: "Decidir pelo saldo bancário esconde problemas de margem e de caixa até que seja tarde.",
-    servico: "DRE gerencial e painel de indicadores", base: "COSO 2013, princípios 13 e 14" },
+  { id: "D0.3", dim: "D0", titulo: "Indicadores de desempenho", exigivel: sempre,
+    porque: "Sem indicadores acompanhados, a empresa só percebe desvios quando eles já afetaram o resultado.",
+    servico: "Painel de indicadores de desempenho", base: "COSO 2013, princípios 13 e 16" },
 
   { id: "D1.2", dim: "D1", titulo: "Acordo de sócios", exigivel: maisDeUmSocio,
     porque: "Sem acordo de sócios, saídas, conflitos e sucessões se tornam disputas sem regras definidas.",
@@ -101,6 +101,9 @@ export const PERGUNTAS: Pergunta[] = [
   { id: "D3.2", dim: "D3", titulo: "Alçadas de aprovação", exigivel: sempre,
     porque: "Sem limites claros de aprovação, ou tudo depende dos sócios, ou qualquer pessoa pode assumir compromissos em nome da empresa.",
     servico: "Política de alçadas", base: "COSO 2013, princípio 10 (autorização)" },
+  { id: "D3.4", dim: "D3", titulo: "Dependência de pessoas-chave", exigivel: sempre,
+    porque: "Quando a operação depende de poucas pessoas, a ausência de uma delas pode paralisar atividades essenciais.",
+    servico: "Mapeamento de funções críticas e plano de continuidade", base: "COSO 2013, princípio 4; ISO 22301" },
 
   { id: "D8.1", dim: "D8", titulo: "Processos documentados", exigivel: sempre,
     porque: "Processos conhecidos apenas por quem os executa se perdem com a saída dessas pessoas e se repetem com erros.",
@@ -149,6 +152,7 @@ const SENTINELAS: { pergunta: string; dispara: (v: string) => boolean; alerta: s
   { pergunta: "D4.2", dispara: (v) => v === "0" || v === "ns", alerta: "A mesma pessoa compra, aprova, paga e concilia: risco alto de erro e fraude." },
   { pergunta: "D5.3", dispara: (v) => v === "0" || v === "ns", alerta: "Conflitos de interesse sem regra: risco de distribuição disfarçada de lucros e de conflito entre sócios." },
   { pergunta: "D3.2", dispara: (v) => v === "0", alerta: "Sem alçadas: qualquer pessoa compra, contrata ou paga." },
+  { pergunta: "D3.4", dispara: (v) => v === "0" || v === "ns", alerta: "Atividades essenciais dependem de uma ou duas pessoas: risco de paralisação." },
   { pergunta: "D7.1", dispara: (v) => v === "0" || v === "ns", alerta: "Nenhuma projeção de caixa: decisões financeiras no escuro." },
   { pergunta: "D6.2", dispara: (v) => v === "0" || v === "ns", alerta: "Sucessão nunca tratada em empresa familiar: risco de continuidade." },
 ];
